@@ -10,7 +10,8 @@ use tower_http::trace::TraceLayer;
 use crate::config::Config;
 use crate::error::AppResult;
 use crate::models::{
-    ChartResponse, HealthResponse, NewsResponse, StatusResponse, StockQuote, StocksResponse,
+    ChartResponse, HealthResponse, NewsResponse, SearchResponse, StatusResponse, StockQuote,
+    StocksResponse,
 };
 use crate::service::{self, AppState};
 
@@ -19,11 +20,17 @@ pub struct ChartQuery {
     range: Option<String>,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct SearchQuery {
+    q: Option<String>,
+}
+
 pub fn router(state: Arc<AppState>, config: &Config) -> Router {
     let cors = cors_layer(config);
     Router::new()
         .route("/health", get(health))
         .route("/api/status", get(status))
+        .route("/api/search", get(search))
         .route("/api/stocks", get(stocks))
         .route("/api/stocks/:symbol", get(stock))
         .route("/api/stocks/:symbol/chart", get(chart))
@@ -74,6 +81,15 @@ async fn health(State(state): State<Arc<AppState>>) -> Json<HealthResponse> {
 
 async fn status(State(state): State<Arc<AppState>>) -> AppResult<Json<StatusResponse>> {
     Ok(Json(service::status(&state).await?))
+}
+
+async fn search(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<SearchQuery>,
+) -> AppResult<Json<SearchResponse>> {
+    Ok(Json(
+        service::search_stocks(&state, query.q.as_deref().unwrap_or("")).await?,
+    ))
 }
 
 async fn stocks(State(state): State<Arc<AppState>>) -> AppResult<Json<StocksResponse>> {

@@ -2,8 +2,8 @@ use reqwest::Client;
 use serde::Deserialize;
 
 use crate::error::{AppError, AppResult};
-use crate::models::{ChartPoint, StockQuote};
-use crate::universe::{self, Ticker};
+use crate::models::{ChartPoint, SearchHit, StockQuote};
+use crate::universe;
 
 const USER_AGENT: &str = "Mozilla/5.0 (compatible; HelioStockTracker/0.1; +https://localhost)";
 
@@ -104,6 +104,23 @@ pub struct ChartFetch {
     pub points: Vec<ChartPoint>,
 }
 
+#[derive(Debug, Deserialize)]
+struct QuoteSearchResponse {
+    quotes: Option<Vec<YahooSearchQuote>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct YahooSearchQuote {
+    symbol: Option<String>,
+    shortname: Option<String>,
+    longname: Option<String>,
+    quote_type: Option<String>,
+    exch_disp: Option<String>,
+    sector: Option<String>,
+    sector_disp: Option<String>,
+}
+
 pub async fn fetch_universe(client: &Client) -> AppResult<Vec<StockQuote>> {
     let mut quotes = Vec::new();
     for chunk in universe::UNIVERSE.chunks(20) {
@@ -128,7 +145,7 @@ pub async fn fetch_universe(client: &Client) -> AppResult<Vec<StockQuote>> {
             let Some(response) = item.response.and_then(|rows| rows.into_iter().next()) else {
                 continue;
             };
-            if let Some(quote) = quote_from_spark(ticker, &response) {
+            if let Some(quote) = quote_from_spark(ticker.symbol, &response) {
                 quotes.push(quote);
             }
         }
@@ -140,6 +157,57 @@ pub async fn fetch_universe(client: &Client) -> AppResult<Vec<StockQuote>> {
         ));
     }
     Ok(quotes)
+}
+
+pub async fn fetch_symbol_quote(client: &Client, symbol: &str) -> AppResult<StockQuote> {
+    let url = format!(
+        "https://query1.finance.yahoo.com/v7/finance/spark?symbols={symbol}&range=1d&interval=5m"
+    );
+    let payload: SparkResponse = get_json(client, &url).await?;
+    let item = payload
+        .spark
+        .result
+        .and_then(|rows| rows.into_iter().next())
+        .ok_or_else(|| AppError::NotFound(format!("No quote for {symbol}")))?;
+    let response = item
+        .response
+        .and_then(|rows| rows.into_iter().next())
+        .ok_or_else(|| AppError::NotFound(format!("No quote for {symbol}")))?;
+    quote_from_spark(symbol, &response)
+        .ok_or_else(|| AppError::NotFound(format!("No quote for {symbol}")))
+}
+
+pub async fn search_quotes(client: &Client, query: &str) -> AppResult<Vec<SearchHit>> {
+    let url = format!(
+        "https://query1.finance.yahoo.com/v1/finance/search?q={}&quotesCount=8&newsCount=0",
+        urlencoding::encode(query)
+    );
+    let payload: QuoteSearchResponse = get_json(client, &url).await?;
+    let mut results = Vec::new();
+    for quote in payload.quotes.unwrap_or_default() {
+        let Some(hit) = search_hit_from_yahoo(quote) else {
+            continue;
+        };
+        if results.iter().any(|existing: &SearchHit| existing.symbol == hit.symbol) {
+            continue;
+        }
+        results.push(hit);
+    }
+    let needle = query.trim().to_ascii_uppercase();
+    results.sort_by(|a, b| search_rank(a, &needle).cmp(&search_rank(b, &needle)));
+    results.truncate(8);
+    Ok(results)
+}
+
+fn search_rank(hit: &SearchHit, query: &str) -> (u8, u8, u8) {
+    let exact = if hit.symbol == query { 0 } else { 1 };
+    let equity = if hit.quote_type.as_deref() == Some("EQUITY") {
+        0
+    } else {
+        1
+    };
+    let listed = if hit.symbol.contains('.') { 1 } else { 0 };
+    (exact, equity, listed)
 }
 
 pub async fn fetch_chart(client: &Client, symbol: &str, range: &str) -> AppResult<ChartFetch> {
@@ -235,7 +303,30 @@ pub fn map_range(range: &str) -> AppResult<(&'static str, &'static str)> {
     }
 }
 
-fn quote_from_spark(ticker: &Ticker, response: &SparkQuote) -> Option<StockQuote> {
+fn search_hit_from_yahoo(quote: YahooSearchQuote) -> Option<SearchHit> {
+    let quote_type = quote.quote_type.unwrap_or_default();
+    if !matches!(quote_type.as_str(), "EQUITY" | "ETF") {
+        return None;
+    }
+    let symbol = universe::normalize_symbol(quote.symbol.as_deref().unwrap_or(""))?;
+    let name = quote
+        .longname
+        .or(quote.shortname)
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or_else(|| symbol.clone());
+    Some(SearchHit {
+        symbol,
+        name,
+        exchange: quote.exch_disp.filter(|value| !value.trim().is_empty()),
+        sector: quote
+            .sector_disp
+            .or(quote.sector)
+            .filter(|value| !value.trim().is_empty()),
+        quote_type: Some(quote_type),
+    })
+}
+
+fn quote_from_spark(symbol: &str, response: &SparkQuote) -> Option<StockQuote> {
     let sparkline = response
         .indicators
         .as_ref()
@@ -252,10 +343,11 @@ fn quote_from_spark(ticker: &Ticker, response: &SparkQuote) -> Option<StockQuote
         })
         .unwrap_or_default();
     let _ = response.timestamp.as_ref();
-    quote_from_meta(ticker, &response.meta, sparkline)
+    quote_from_meta(symbol, &response.meta, sparkline)
 }
 
-fn quote_from_meta(ticker: &Ticker, meta: &YahooMeta, sparkline: Vec<f64>) -> Option<StockQuote> {
+fn quote_from_meta(symbol: &str, meta: &YahooMeta, sparkline: Vec<f64>) -> Option<StockQuote> {
+    let ticker = universe::lookup(symbol);
     let price = meta.regular_market_price.filter(|value| value.is_finite())?;
     let previous = meta
         .previous_close
@@ -272,13 +364,16 @@ fn quote_from_meta(ticker: &Ticker, meta: &YahooMeta, sparkline: Vec<f64>) -> Op
         symbol: meta
             .symbol
             .clone()
-            .unwrap_or_else(|| ticker.symbol.to_string()),
+            .unwrap_or_else(|| symbol.to_string()),
         name: meta
             .long_name
             .clone()
             .or(meta.short_name.clone())
-            .unwrap_or_else(|| ticker.name.to_string()),
-        sector: ticker.sector.to_string(),
+            .or_else(|| ticker.map(|item| item.name.to_string()))
+            .unwrap_or_else(|| symbol.to_string()),
+        sector: ticker
+            .map(|item| item.sector.to_string())
+            .unwrap_or_else(|| "Market".to_string()),
         price,
         change,
         change_percent,

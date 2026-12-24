@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use crate::error::{AppError, AppResult};
 use crate::models::StockQuote;
-use crate::universe::{self, Ticker};
+use crate::universe;
 
 #[derive(Debug, Deserialize)]
 struct GlobalQuoteResponse {
@@ -30,8 +30,6 @@ struct GlobalQuote {
 }
 
 pub async fn fetch_quote(client: &Client, api_key: &str, symbol: &str) -> AppResult<StockQuote> {
-    let ticker = universe::lookup(symbol)
-        .ok_or_else(|| AppError::NotFound(format!("{symbol} is not in the tracked universe")))?;
     let url = format!(
         "https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}&apikey={api_key}"
     );
@@ -53,10 +51,11 @@ pub async fn fetch_quote(client: &Client, api_key: &str, symbol: &str) -> AppRes
     let quote = payload.quote.ok_or_else(|| {
         AppError::Upstream("Alpha Vantage returned an empty quote, possibly due to rate limits".into())
     })?;
-    quote_from_av(ticker, quote)
+    quote_from_av(symbol, quote)
 }
 
-fn quote_from_av(ticker: &Ticker, quote: GlobalQuote) -> AppResult<StockQuote> {
+fn quote_from_av(symbol: &str, quote: GlobalQuote) -> AppResult<StockQuote> {
+    let ticker = universe::lookup(symbol);
     let price = parse_f64(quote.price.as_deref())
         .ok_or_else(|| AppError::Upstream("Alpha Vantage quote missing price".into()))?;
     let previous = parse_f64(quote.previous_close.as_deref());
@@ -67,9 +66,13 @@ fn quote_from_av(ticker: &Ticker, quote: GlobalQuote) -> AppResult<StockQuote> {
         .and_then(|value| parse_f64(Some(value.trim_end_matches('%'))))
         .unwrap_or(0.0);
     Ok(StockQuote {
-        symbol: ticker.symbol.to_string(),
-        name: ticker.name.to_string(),
-        sector: ticker.sector.to_string(),
+        symbol: symbol.to_string(),
+        name: ticker
+            .map(|item| item.name.to_string())
+            .unwrap_or_else(|| symbol.to_string()),
+        sector: ticker
+            .map(|item| item.sector.to_string())
+            .unwrap_or_else(|| "Market".to_string()),
         price,
         change,
         change_percent,
