@@ -50,6 +50,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Stock detail pages live at `/stocks/NVDA` and the other tracked symbols.
 
+The browser calls `/api/*` on the Next.js origin. Next.js proxies those requests to the Rust API, so the UI keeps working when the page is opened from another host or a forwarded URL. The Rust routes are also available directly on port 8080.
+
 ## Environment variables
 
 Never commit real secrets. Copy the example files and fill in values locally.
@@ -60,7 +62,7 @@ Never commit real secrets. Copy the example files and fill in values locally.
 | --- | --- | --- | --- |
 | `HOST` | no | `0.0.0.0` | Bind address |
 | `PORT` | no | `8080` | Bind port |
-| `FRONTEND_ORIGIN` | no | `http://localhost:3000,http://127.0.0.1:3000` | CORS allow-list |
+| `FRONTEND_ORIGIN` | no | `http://localhost:3000,http://127.0.0.1:3000` | CORS allow-list for direct browser calls to port 8080. Use `*` to allow any origin. |
 | `MARKET_DATA_MODE` | no | `auto` | `auto`, `live`, or `demo` |
 | `FINNHUB_API_KEY` | no | unset | Optional extra company news |
 | `ALPHAVANTAGE_API_KEY` | no | unset | Optional quote fallback if Yahoo Finance fails |
@@ -72,8 +74,8 @@ Never commit real secrets. Copy the example files and fill in values locally.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | no | `http://localhost:8080` | Browser URL of the Rust API |
-| `BACKEND_URL` | no | same as `NEXT_PUBLIC_API_URL` | Server-side URL of the Rust API |
+| `NEXT_PUBLIC_API_URL` | no | unset (same-origin `/api` proxy) | Set only if the browser should call the Rust API directly |
+| `BACKEND_URL` | no | `http://127.0.0.1:8080` | Rust API URL used by Next.js rewrites and server-side fetches |
 
 No market API key is required for the default live path.
 
@@ -96,4 +98,4 @@ cd backend && cargo build --release
 cd frontend && npm run build && npm start
 ```
 
-Point `NEXT_PUBLIC_API_URL` at the deployed Rust API, and set `FRONTEND_ORIGIN` to the deployed UI origin.
+Keep `BACKEND_URL` pointed at the deployed Rust API so the Next.js proxy can reach it. Set `FRONTEND_ORIGIN` if browsers will call the Rust API directly.

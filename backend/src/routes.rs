@@ -35,12 +35,17 @@ pub fn router(state: Arc<AppState>, config: &Config) -> Router {
 }
 
 fn cors_layer(config: &Config) -> CorsLayer {
+    let allow_any = config
+        .frontend_origins
+        .iter()
+        .any(|origin| origin == "*");
     let origins = config
         .frontend_origins
         .iter()
+        .filter(|origin| origin.as_str() != "*")
         .filter_map(|origin| origin.parse().ok())
         .collect::<Vec<_>>();
-    if origins.is_empty() {
+    if allow_any || origins.is_empty() {
         CorsLayer::new()
             .allow_origin(Any)
             .allow_methods(Any)
