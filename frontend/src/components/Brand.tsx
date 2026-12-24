@@ -11,7 +11,7 @@ export function Brand({ href = "/", compact = false }: BrandProps) {
     <>
       <Image
         src="/logo.png"
-        alt="moderntrades.net logo"
+        alt="modern trades logo"
         width={compact ? 36 : 48}
         height={compact ? 36 : 48}
         className="rounded-xl border border-white/10"
@@ -19,7 +19,7 @@ export function Brand({ href = "/", compact = false }: BrandProps) {
       />
       <span className="min-w-0">
         <span className="block text-lg font-semibold tracking-tight text-white sm:text-xl">
-          moderntrades.net
+          modern trades
         </span>
         <span className="block text-xs text-cyan-200/90 sm:text-sm">Information is power.</span>
       </span>

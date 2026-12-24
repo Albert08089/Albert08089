@@ -153,7 +153,7 @@ export function Dashboard() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <div>
             <Brand href="/" />
-            <h1 className="sr-only">moderntrades.net market desk</h1>
+            <h1 className="sr-only">modern trades market desk</h1>
           </div>
           <p className="max-w-md text-sm text-slate-400">
             Top AI and tech names of the session, with price charts and headlines.

@@ -1,4 +1,4 @@
-# moderntrades.net
+# modern trades
 
 Information is power.
 
