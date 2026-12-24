@@ -1,7 +1,8 @@
 use chrono::{Duration, Utc};
 
 use crate::models::{
-    leaders_from, ChartPoint, ChartResponse, NewsItem, NewsResponse, StockQuote, StocksResponse,
+    leaders_from, ChartPoint, ChartResponse, NewsItem, NewsResponse, SearchHit, SearchResponse,
+    StockQuote, StocksResponse,
 };
 use crate::universe::{self, Ticker};
 
@@ -53,9 +54,67 @@ pub fn stocks(reason: Option<String>) -> StocksResponse {
     }
 }
 
-pub fn chart(symbol: &str, range: &str, reason: Option<String>) -> Option<ChartResponse> {
-    let ticker = universe::lookup(symbol)?;
-    let quote = quote_for(ticker);
+pub fn quote(symbol: &str) -> StockQuote {
+    if let Some(ticker) = universe::lookup(symbol) {
+        quote_for(ticker)
+    } else {
+        synthetic_quote(symbol)
+    }
+}
+
+pub fn search(query: &str, reason: Option<String>) -> SearchResponse {
+    let needle = query.trim().to_ascii_lowercase();
+    let mut results: Vec<SearchHit> = universe::UNIVERSE
+        .iter()
+        .filter(|ticker| {
+            ticker.symbol.to_ascii_lowercase().contains(&needle)
+                || ticker.name.to_ascii_lowercase().contains(&needle)
+                || ticker.sector.to_ascii_lowercase().contains(&needle)
+        })
+        .take(8)
+        .map(|ticker| SearchHit {
+            symbol: ticker.symbol.to_string(),
+            name: ticker.name.to_string(),
+            exchange: Some("DEMO".to_string()),
+            sector: Some(ticker.sector.to_string()),
+            quote_type: Some("EQUITY".to_string()),
+        })
+        .collect();
+
+    if results.is_empty() {
+        if let Some(symbol) = universe::normalize_symbol(query) {
+            results.insert(
+                0,
+                SearchHit {
+                    symbol: symbol.clone(),
+                    name: universe::lookup(&symbol)
+                        .map(|ticker| ticker.name.to_string())
+                        .unwrap_or_else(|| format!("{symbol} (demo)")),
+                    exchange: Some("DEMO".to_string()),
+                    sector: Some(
+                        universe::lookup(&symbol)
+                            .map(|ticker| ticker.sector.to_string())
+                            .unwrap_or_else(|| "Market".to_string()),
+                    ),
+                    quote_type: Some("EQUITY".to_string()),
+                },
+            );
+            results.truncate(8);
+        }
+    }
+
+    SearchResponse {
+        source: "demo".to_string(),
+        query: query.to_string(),
+        fallback_reason: reason,
+        results,
+    }
+}
+
+pub fn chart(symbol: &str, range: &str, reason: Option<String>) -> ChartResponse {
+    let quote = quote(symbol);
+    let name = quote.name.clone();
+    let display_symbol = quote.symbol.clone();
     let (points_n, step_minutes) = match range {
         "1d" => (78, 5),
         "5d" => (65, 30),
@@ -81,16 +140,16 @@ pub fn chart(symbol: &str, range: &str, reason: Option<String>) -> Option<ChartR
             volume: Some(quote.volume / points_n as u64),
         });
     }
-    Some(ChartResponse {
+    ChartResponse {
         source: "demo".to_string(),
-        symbol: ticker.symbol.to_string(),
-        name: ticker.name.to_string(),
+        symbol: display_symbol,
+        name,
         range: range.to_string(),
         interval: if range == "1d" { "5m" } else if range == "5d" { "30m" } else { "1d" }.to_string(),
         currency: "USD".to_string(),
         fallback_reason: reason,
         points,
-    })
+    }
 }
 
 pub fn news(symbol: Option<&str>, reason: Option<String>) -> NewsResponse {
@@ -126,6 +185,35 @@ pub fn news(symbol: Option<&str>, reason: Option<String>) -> NewsResponse {
         symbol: symbol.map(str::to_string),
         fallback_reason: reason,
         items,
+    }
+}
+
+fn synthetic_quote(symbol: &str) -> StockQuote {
+    let mut hash: u64 = 0;
+    for byte in symbol.bytes() {
+        hash = hash.wrapping_mul(33).wrapping_add(u64::from(byte));
+    }
+    let price = 18.0 + (hash % 420) as f64 + ((hash / 11) % 90) as f64 / 100.0;
+    let change_percent = ((hash % 700) as f64 / 100.0) - 3.5;
+    let previous = price / (1.0 + change_percent / 100.0);
+    let volume = 1_200_000 + (hash % 40_000_000);
+    StockQuote {
+        symbol: symbol.to_string(),
+        name: format!("{symbol} (demo)"),
+        sector: "Market".to_string(),
+        price,
+        change: price - previous,
+        change_percent,
+        volume,
+        day_high: Some(price * 1.012),
+        day_low: Some(price * 0.986),
+        previous_close: Some(previous),
+        fifty_two_week_high: Some(price * 1.28),
+        fifty_two_week_low: Some(price * 0.72),
+        market_cap: Some(8_000_000_000 + (hash % 90_000_000_000)),
+        currency: "USD".to_string(),
+        exchange: Some("DEMO".to_string()),
+        sparkline: sparkline(price, previous),
     }
 }
 

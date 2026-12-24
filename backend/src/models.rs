@@ -95,6 +95,25 @@ pub struct HealthResponse {
     pub alphavantage_configured: bool,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchHit {
+    pub symbol: String,
+    pub name: String,
+    pub exchange: Option<String>,
+    pub sector: Option<String>,
+    pub quote_type: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchResponse {
+    pub source: String,
+    pub query: String,
+    pub fallback_reason: Option<String>,
+    pub results: Vec<SearchHit>,
+}
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatusResponse {

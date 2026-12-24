@@ -35,12 +35,12 @@ pub const UNIVERSE: &[Ticker] = &[
 
 pub fn normalize_symbol(raw: &str) -> Option<String> {
     let symbol = raw.trim().to_ascii_uppercase();
-    if symbol.is_empty() || symbol.len() > 8 {
+    if symbol.is_empty() || symbol.len() > 12 {
         return None;
     }
     if !symbol
         .chars()
-        .all(|ch| ch.is_ascii_uppercase() || ch == '.' || ch == '-')
+        .all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || ch == '.' || ch == '-')
     {
         return None;
     }
@@ -63,6 +63,7 @@ mod tests {
     fn accepts_known_symbol_shapes() {
         assert_eq!(normalize_symbol(" nvda ").as_deref(), Some("NVDA"));
         assert_eq!(normalize_symbol("BRK.B").as_deref(), Some("BRK.B"));
+        assert_eq!(normalize_symbol("005930.KS").as_deref(), Some("005930.KS"));
     }
 
     #[test]
@@ -70,7 +71,7 @@ mod tests {
         assert!(normalize_symbol("../etc").is_none());
         assert!(normalize_symbol("NVDA;DROP").is_none());
         assert!(normalize_symbol("").is_none());
-        assert!(normalize_symbol("TOOLONGSYMBOL").is_none());
+        assert!(normalize_symbol("TOOLONGSYMBOLX").is_none());
     }
 
     #[test]

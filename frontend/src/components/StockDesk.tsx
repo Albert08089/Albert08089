@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Brand } from "@/components/Brand";
 import { NewsFeed } from "@/components/NewsFeed";
+import { StockSearch } from "@/components/StockSearch";
 import { StatusBanner } from "@/components/StatusBanner";
 import { StockChart } from "@/components/StockChart";
 import { fetchChart, fetchStock, fetchSymbolNews } from "@/lib/api";
@@ -102,14 +103,17 @@ export function StockDesk({ symbol }: { symbol: string }) {
   return (
     <div className="min-h-screen bg-[#070b14] text-slate-100">
       <header className="border-b border-white/10">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <div className="flex items-center gap-4">
             <Brand compact />
             <h1 className="text-2xl font-semibold">{symbol} desk</h1>
           </div>
-          <Link href="/" className="text-sm text-slate-400 hover:text-white">
-            Back to market
-          </Link>
+          <div className="flex w-full items-center gap-4 sm:w-auto">
+            <StockSearch className="sm:w-72" />
+            <Link href="/" className="shrink-0 text-sm text-slate-400 hover:text-white">
+              Back to market
+            </Link>
+          </div>
         </div>
       </header>
 
