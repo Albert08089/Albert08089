@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { Brand } from "@/components/Brand";
 import { NewsFeed } from "@/components/NewsFeed";
 import { Sparkline } from "@/components/Sparkline";
 import { StatusBanner } from "@/components/StatusBanner";
@@ -151,12 +152,11 @@ export function Dashboard() {
       <header className="relative border-b border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-cyan-300">Helio Tape</p>
-            <h1 className="text-2xl font-semibold tracking-tight">AI & tech market desk</h1>
+            <Brand href="/" />
+            <h1 className="sr-only">moderntrades.net market desk</h1>
           </div>
           <p className="max-w-md text-sm text-slate-400">
-            Top AI and tech names of the session, with price charts and headlines served by the
-            Rust API.
+            Top AI and tech names of the session, with price charts and headlines.
           </p>
         </div>
         {stocks?.stocks.length ? <TickerTape stocks={stocks.stocks} /> : null}

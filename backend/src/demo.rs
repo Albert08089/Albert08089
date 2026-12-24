@@ -100,7 +100,7 @@ pub fn news(symbol: Option<&str>, reason: Option<String>) -> NewsResponse {
         None => vec!["NVDA", "MSFT", "AAPL", "AVGO", "PLTR", "AMD"],
     };
     let headlines = [
-        ("AI infrastructure spending stays in focus as chip demand holds", "Helio Demo Wire"),
+        ("AI infrastructure spending stays in focus as chip demand holds", "moderntrades.net"),
         ("Cloud providers outline next-generation accelerator roadmaps", "Market Desk"),
         ("Analysts weigh valuation after the latest earnings cycle", "Equity Notes"),
         ("Supply-chain checks point to steady data-center orders", "Silicon Report"),

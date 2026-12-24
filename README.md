@@ -1,4 +1,6 @@
-# Helio Tape — AI & tech stock tracker
+# moderntrades.net
+
+Information is power.
 
 A modern stock tracking app for well-known AI and tech names. The Next.js UI shows the session’s top movers, price charts, and headlines. A Rust API fetches market and news data from public internet sources and serves it to the frontend. The browser never calls third-party market APIs directly.
 

@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Helio Tape · AI & tech stocks",
+  title: "moderntrades.net · Information is power.",
   description:
-    "Track top AI and tech stocks with live charts and headlines from a Rust market API.",
+    "moderntrades.net tracks top AI and tech stocks with live charts and headlines. Information is power.",
 };
 
 export default function RootLayout({

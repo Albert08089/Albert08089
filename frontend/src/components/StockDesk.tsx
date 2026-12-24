@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Brand } from "@/components/Brand";
 import { NewsFeed } from "@/components/NewsFeed";
 import { StatusBanner } from "@/components/StatusBanner";
 import { StockChart } from "@/components/StockChart";
@@ -102,10 +103,8 @@ export function StockDesk({ symbol }: { symbol: string }) {
     <div className="min-h-screen bg-[#070b14] text-slate-100">
       <header className="border-b border-white/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <div>
-            <Link href="/" className="text-xs uppercase tracking-[0.28em] text-cyan-300">
-              Helio Tape
-            </Link>
+          <div className="flex items-center gap-4">
+            <Brand compact />
             <h1 className="text-2xl font-semibold">{symbol} desk</h1>
           </div>
           <Link href="/" className="text-sm text-slate-400 hover:text-white">
