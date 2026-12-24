@@ -1,7 +1,99 @@
-- 👋 Hi, I’m @Albert08089
-- 👀 I’m interested in full stack and mobile development
-- 🌱 I’m currently learning Next.js
-- 💞️ I’m looking to collaborate on anything interesting
-- 📫 How to reach me jose8892g@gmail.com
+# Helio Tape — AI & tech stock tracker
 
+A modern stock tracking app for well-known AI and tech names. The Next.js UI shows the session’s top movers, price charts, and headlines. A Rust API fetches market and news data from public internet sources and serves it to the frontend. The browser never calls third-party market APIs directly.
 
+## What’s included
+
+- **Frontend:** Next.js dashboard with a live ticker tape, gainer/loser/most-active cards, sortable universe table, range charts, and news.
+- **Backend:** Rust (Axum) service exposing quotes, charts, and news.
+- **Universe:** NVDA, AMD, AVGO, TSM, ASML, ARM, MU, AMAT, INTC, QCOM, SMCI, AAPL, MSFT, GOOGL, AMZN, META, TSLA, ORCL, CRM, ADBE, NFLX, PLTR, SNOW, NOW, IBM.
+- **Demo fallback:** if live feeds fail, or `MARKET_DATA_MODE=demo`, the API returns labeled sample data so the app still runs without secrets.
+
+## Requirements
+
+- Node.js 20+ and npm
+- Rust stable (1.83+; current stable is fine)
+- Network access for live quotes and news
+
+## Run the backend
+
+```bash
+cd backend
+cp .env.example .env   # optional
+cargo run
+```
+
+The API listens on [http://localhost:8080](http://localhost:8080).
+
+Useful routes:
+
+| Route | Purpose |
+| --- | --- |
+| `GET /health` | Liveness and whether optional keys are configured |
+| `GET /api/status` | Live vs demo source |
+| `GET /api/stocks` | Tracked quotes, sparklines, and session leaders |
+| `GET /api/stocks/:symbol` | One quote |
+| `GET /api/stocks/:symbol/chart?range=1d` | Chart points (`1d`, `5d`, `1mo`, `3mo`, `1y`) |
+| `GET /api/stocks/:symbol/news` | Headlines for one ticker |
+| `GET /api/news` | Headlines for the day’s leaders |
+
+## Run the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+cp .env.example .env.local   # optional
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Stock detail pages live at `/stocks/NVDA` and the other tracked symbols.
+
+## Environment variables
+
+Never commit real secrets. Copy the example files and fill in values locally.
+
+### Backend (`backend/.env`)
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `HOST` | no | `0.0.0.0` | Bind address |
+| `PORT` | no | `8080` | Bind port |
+| `FRONTEND_ORIGIN` | no | `http://localhost:3000,http://127.0.0.1:3000` | CORS allow-list |
+| `MARKET_DATA_MODE` | no | `auto` | `auto`, `live`, or `demo` |
+| `FINNHUB_API_KEY` | no | unset | Optional extra company news |
+| `ALPHAVANTAGE_API_KEY` | no | unset | Optional quote fallback if Yahoo Finance fails |
+| `QUOTE_CACHE_SECS` | no | `30` | Quote cache TTL |
+| `CHART_CACHE_SECS` | no | `60` | Chart cache TTL |
+| `NEWS_CACHE_SECS` | no | `300` | News cache TTL |
+
+### Frontend (`frontend/.env.local`)
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | no | `http://localhost:8080` | Browser URL of the Rust API |
+| `BACKEND_URL` | no | same as `NEXT_PUBLIC_API_URL` | Server-side URL of the Rust API |
+
+No market API key is required for the default live path.
+
+## Public APIs
+
+The Rust backend is the only process that talks to these services:
+
+- **Yahoo Finance chart & spark endpoints** — quotes, session stats, and OHLC chart series. No key.
+- **Yahoo Finance search and RSS** — ticker headlines. No key.
+- **Google News RSS** — extra headlines when Yahoo returns a thin set. No key.
+- **Finnhub company news** — optional, used only when `FINNHUB_API_KEY` is set. Free keys: [https://finnhub.io](https://finnhub.io).
+- **Alpha Vantage global quote** — optional quote fallback when `ALPHAVANTAGE_API_KEY` is set. Free keys: [https://www.alphavantage.co/support/#api-key](https://www.alphavantage.co/support/#api-key). Rate limits apply.
+
+If those live sources fail and mode is `auto`, the UI shows a demo banner and sample figures.
+
+## Production build
+
+```bash
+cd backend && cargo build --release
+cd frontend && npm run build && npm start
+```
+
+Point `NEXT_PUBLIC_API_URL` at the deployed Rust API, and set `FRONTEND_ORIGIN` to the deployed UI origin.
