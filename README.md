@@ -6,7 +6,7 @@ A modern stock tracking app for well-known AI and tech names. The Next.js UI sho
 
 ## What’s included
 
-- **Frontend:** Next.js dashboard with a live ticker tape, gainer/loser/most-active cards, sortable universe table, range charts, and news.
+- **Frontend:** Next.js dashboard with a header stock search, live ticker tape, gainer/loser/most-active cards, sortable universe table, range charts, and news.
 - **Backend:** Rust (Axum) service exposing quotes, charts, and news.
 - **Universe:** NVDA, AMD, AVGO, TSM, ASML, ARM, MU, AMAT, INTC, QCOM, SMCI, AAPL, MSFT, GOOGL, AMZN, META, TSLA, ORCL, CRM, ADBE, NFLX, PLTR, SNOW, NOW, IBM.
 - **Demo fallback:** if live feeds fail, or `MARKET_DATA_MODE=demo`, the API returns labeled sample data so the app still runs without secrets.
@@ -33,8 +33,9 @@ Useful routes:
 | --- | --- |
 | `GET /health` | Liveness and whether optional keys are configured |
 | `GET /api/status` | Live vs demo source |
+| `GET /api/search?q=` | Ticker and company search |
 | `GET /api/stocks` | Tracked quotes, sparklines, and session leaders |
-| `GET /api/stocks/:symbol` | One quote |
+| `GET /api/stocks/:symbol` | One quote, including names outside the home universe |
 | `GET /api/stocks/:symbol/chart?range=1d` | Chart points (`1d`, `5d`, `1mo`, `3mo`, `1y`) |
 | `GET /api/stocks/:symbol/news` | Headlines for one ticker |
 | `GET /api/news` | Headlines for the day’s leaders |
@@ -50,7 +51,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Stock detail pages live at `/stocks/NVDA` and the other tracked symbols.
+Open [http://localhost:3000](http://localhost:3000). Use the header search to look up a ticker or company name. Stock detail pages live at `/stocks/NVDA` and other symbols.
 
 The browser calls `/api/*` on the Next.js origin. Next.js proxies those requests to the Rust API, so the UI keeps working when the page is opened from another host or a forwarded URL. The Rust routes are also available directly on port 8080.
 
@@ -86,7 +87,7 @@ No market API key is required for the default live path.
 The Rust backend is the only process that talks to these services:
 
 - **Yahoo Finance chart & spark endpoints** — quotes, session stats, and OHLC chart series. No key.
-- **Yahoo Finance search and RSS** — ticker headlines. No key.
+- **Yahoo Finance search and RSS** — ticker lookup and headlines. No key.
 - **Google News RSS** — extra headlines when Yahoo returns a thin set. No key.
 - **Finnhub company news** — optional, used only when `FINNHUB_API_KEY` is set. Free keys: [https://finnhub.io](https://finnhub.io).
 - **Alpha Vantage global quote** — optional quote fallback when `ALPHAVANTAGE_API_KEY` is set. Free keys: [https://www.alphavantage.co/support/#api-key](https://www.alphavantage.co/support/#api-key). Rate limits apply.
@@ -101,3 +102,29 @@ cd frontend && npm run build && npm start
 ```
 
 Keep `BACKEND_URL` pointed at the deployed Rust API so the Next.js proxy can reach it. Set `FRONTEND_ORIGIN` if browsers will call the Rust API directly.
+
+## Deploy on Vercel
+
+The repository deploys as one Vercel project. [Vercel Services](https://vercel.com/docs/services) builds the Next.js app and the Rust API together. Services and the container runtime are in Beta.
+
+- `frontend` serves the pages.
+- `backend` runs [`backend/Dockerfile`](backend/Dockerfile) and listens on `PORT`.
+- [`vercel.json`](vercel.json) sends `/api/*` and `/health` to the Rust service. Every other path goes to Next.js.
+
+The browser keeps calling same-origin `/api/*`, so the deployed site does not need a separate API hostname. Local `next dev` still proxies those requests to `http://127.0.0.1:8080`. Next.js image optimization is turned off because this Services deployment does not serve `/_next/image`; the logo is served from `/logo.png`.
+
+1. Import this repository in Vercel, or from the repository root run `vercel`.
+2. Leave the project root at the repository root so Vercel can read `vercel.json`.
+3. Set environment variables if you want them. The defaults work without market API keys.
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `MARKET_DATA_MODE` | no | `auto` | `auto`, `live`, or `demo` |
+| `FINNHUB_API_KEY` | no | unset | Optional extra company news |
+| `ALPHAVANTAGE_API_KEY` | no | unset | Optional quote fallback if Yahoo Finance fails |
+| `QUOTE_CACHE_SECS` | no | `30` | Quote cache TTL |
+| `CHART_CACHE_SECS` | no | `60` | Chart cache TTL |
+| `NEWS_CACHE_SECS` | no | `300` | News cache TTL |
+| `FRONTEND_ORIGIN` | no | localhost origins | Set to `*` only if a browser calls the Rust API from another origin |
+
+Quote, chart, and news caches live in the API process. A new instance refetches public market data.
