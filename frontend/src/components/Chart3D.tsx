@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CandleMeshes } from "@/components/CandleMeshes";
-import { CandlestickChart } from "@/components/CandlestickChart";
 import { ChartGlows, ChartStageDefs, useChartStageIds } from "@/components/ChartStage";
 import { toCandles } from "@/lib/candles";
 import { chart3dLayout } from "@/lib/chart3dLayout";
@@ -41,7 +40,13 @@ export function Chart3D({ points }: { points: ChartPoint[] }) {
 
   useEffect(() => setIndex(null), [candles]);
 
-  if (failed) return <CandlestickChart points={points} />;
+  if (failed) {
+    return (
+      <div className="chart-stage flex h-72 items-center justify-center rounded-2xl border border-white/10 text-sm text-slate-400 sm:h-[340px]">
+        3D charts need WebGL in this browser.
+      </div>
+    );
+  }
   const active = index === null ? null : candles[index];
   const selected = active ?? candles.at(-1);
   if (!selected) return <p>No chart points are available for this range.</p>;

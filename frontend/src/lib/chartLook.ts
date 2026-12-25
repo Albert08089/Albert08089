@@ -1,14 +1,10 @@
-export const CHART_NAVY = "#04101c";
 export const CHART_UP = "#3dff8f";
 export const CHART_DOWN = "#ff8c22";
 export const CHART_UP_SIDE = "#1aa85a";
-export const CHART_DOWN_SIDE = "#c45a10";
-export const CHART_UP_TOP = "#9dffc4";
 export const CHART_DOWN_TOP = "#ffc078";
+export const CHART_UP_TOP = "#9dffc4";
 export const CHART_UP_WICK = "#86ffb8";
 export const CHART_DOWN_WICK = "#ffb45c";
-export const CHART_GRID = "rgba(110, 168, 196, 0.16)";
-export const CHART_LABEL = "#9eb6cc";
 
 export type GlowBlob = {
   x: number;
