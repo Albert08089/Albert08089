@@ -9,6 +9,7 @@ import { Sparkline } from "@/components/Sparkline";
 import { IPhoneChart } from "@/components/iphone/IPhoneChart";
 import { IPhoneSearch } from "@/components/iphone/IPhoneSearch";
 import { IPhoneStatus } from "@/components/iphone/IPhoneStatus";
+import { YoutubeEmbed } from "@/components/YoutubeEmbed";
 import { useMarketHome } from "@/hooks/useMarketHome";
 import {
   changeTone,
@@ -60,6 +61,8 @@ export function IPhoneHome() {
             asOf={market.stocks.asOf}
           />
         ) : null}
+
+        <YoutubeEmbed />
 
         <section className="grid grid-cols-3 gap-2">
           {leaders.map((item) => (

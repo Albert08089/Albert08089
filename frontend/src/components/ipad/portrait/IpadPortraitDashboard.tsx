@@ -2,6 +2,7 @@
 
 import { FloatingTickers } from "@/components/FloatingTickers";
 import { StatusBanner } from "@/components/StatusBanner";
+import { YoutubeEmbed } from "@/components/YoutubeEmbed";
 
 import {
   IpadApiError,
@@ -56,6 +57,8 @@ export function IpadPortraitDashboard({
         {stocks ? (
           <StatusBanner source={stocks.source} fallbackReason={stocks.fallbackReason} asOf={stocks.asOf} />
         ) : null}
+
+        <YoutubeEmbed />
 
         {stocks?.stocks.length ? (
           <FloatingTickers stocks={stocks.stocks} onSelect={setSelected} />

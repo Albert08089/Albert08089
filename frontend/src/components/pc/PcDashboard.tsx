@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
+import { YoutubeEmbed } from "@/components/YoutubeEmbed";
 import { PcChartPanel } from "@/components/pc/PcChartPanel";
 import { PcHeader } from "@/components/pc/PcHeader";
 import { PcStatus } from "@/components/pc/PcStatus";
@@ -42,6 +43,10 @@ export function PcDashboard() {
             asOf={market.stocks.asOf}
           />
         ) : null}
+
+        <div className="shrink-0">
+          <YoutubeEmbed compact />
+        </div>
 
         <section className="grid shrink-0 grid-cols-3 gap-3">
           <LeaderCard title="Top gainer" stock={market.stocks?.leaders.gainer} loading={market.loading} />
