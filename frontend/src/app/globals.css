@@ -24,6 +24,16 @@
     0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
+/* Fit the entire price plot inside the scrollable desk below the live video. */
+[data-ipad-view="landscape-dashboard"] section:has(> [data-ipad-chart]) {
+  container-type: size;
+}
+
+[data-ipad-view="landscape-dashboard"] .chart-3d-plot {
+  /* Reserve the 44px readout, the panel's 20px bottom padding and borders. */
+  height: clamp(152px, 100cqh - 68px, 340px);
+}
+
 html,
 body {
   min-height: 100%;
