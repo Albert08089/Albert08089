@@ -6,7 +6,7 @@ A modern stock tracking app for well-known AI and tech names. The Next.js UI sho
 
 ## What’s included
 
-- **Frontend:** Next.js dashboard with a header stock search, live ticker tape, gainer/loser/most-active cards, sortable universe table, range charts, and news.
+- **Frontend:** Next.js dashboard with a header stock search, live ticker tape, gainer/loser/most-active cards, sortable universe table, range charts, and news. A device-class switch serves a dedicated iPhone view; iPad and PC currently keep the existing desk until those views land.
 - **Backend:** Rust (Axum) service exposing quotes, charts, and news.
 - **Universe:** NVDA, AMD, AVGO, TSM, ASML, ARM, MU, AMAT, INTC, QCOM, SMCI, AAPL, MSFT, GOOGL, AMZN, META, TSLA, ORCL, CRM, ADBE, NFLX, PLTR, SNOW, NOW, IBM.
 - **Demo fallback:** if live feeds fail, or `MARKET_DATA_MODE=demo`, the API returns labeled sample data so the app still runs without secrets.
@@ -52,6 +52,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Use the header search to look up a ticker or company name. Stock detail pages live at `/stocks/NVDA` and other symbols.
+
+The UI picks an iPhone, iPad, or PC view from the device class. Phone-sized screens get the dedicated iPhone layout. iPad and PC currently keep the existing market desk. Add `?device=iphone`, `?device=ipad`, or `?device=pc` to force a view while testing.
 
 The browser calls `/api/*` on the Next.js origin. Next.js proxies those requests to the Rust API, so the UI keeps working when the page is opened from another host or a forwarded URL. The Rust routes are also available directly on port 8080.
 
