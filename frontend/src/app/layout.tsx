@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "modern trades · Information is power.",
+  title: "Modern Trades",
   description:
-    "modern trades tracks top AI and tech stocks with live charts and headlines. Information is power.",
+    "Modern Trades tracks top AI and tech stocks with live charts and headlines. Information is power.",
 };
 
 export const viewport: Viewport = {
