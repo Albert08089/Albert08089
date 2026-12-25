@@ -27,10 +27,10 @@ export function PcChartPanel({
   const [view, setView] = useState<"3d" | "2d">("3d");
 
   return (
-    <section className="shrink-0 rounded-2xl border border-white/10 bg-[#101624] p-4 shadow-[0_20px_80px_rgba(0,0,0,0.35)]">
+    <section className="shrink-0 rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524] p-4 shadow-[0_20px_80px_rgba(0,0,0,0.35)]">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Price chart</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-[#7aa0c4]">Price chart</p>
           <h2 className="text-lg font-semibold text-white">Candlesticks</h2>
         </div>
         <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export function PcChartPanel({
                 type="button"
                 onClick={() => onRangeChange(value)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                  range === value ? "bg-cyan-400 text-slate-950" : "text-slate-300 hover:text-white"
+                  range === value ? "bg-[#1eb8b4] text-slate-950" : "text-slate-300 hover:text-white"
                 }`}
               >
                 {value.toUpperCase()}

@@ -19,7 +19,7 @@ export function PcDashboard() {
 
   return (
     <div className="flex h-screen min-w-[1280px] flex-col overflow-hidden bg-[#070b14] text-slate-100">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.16),_transparent_55%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(30,184,180,0.16),_transparent_55%)]" />
       <PcHeader
         title="AI and tech market desk"
         stocksTape={market.stocks?.stocks.length ? <PcTickerTape stocks={market.stocks.stocks} /> : null}
@@ -63,10 +63,10 @@ export function PcDashboard() {
           />
 
           <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
-            <div className="shrink-0 rounded-2xl border border-white/10 bg-[#101624] px-5 py-3">
+            <div className="shrink-0 rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524] px-5 py-3">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Selected name</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#7aa0c4]">Selected name</p>
                   {market.selectedStock ? (
                     <>
                       <div className="mt-1 flex items-baseline gap-3">
@@ -89,7 +89,7 @@ export function PcDashboard() {
                 {market.selectedStock ? (
                   <Link
                     href={`/stocks/${market.selectedStock.symbol}`}
-                    className="rounded-full border border-cyan-300/30 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-300/10"
+                    className="rounded-full border border-[#1eb8b4]/35 px-4 py-2 text-sm text-[#8ee0dc] hover:bg-[#1eb8b4]/10"
                   >
                     Open {market.selectedStock.symbol} desk
                   </Link>
@@ -110,8 +110,8 @@ export function PcDashboard() {
             <div className="shrink-0">
               <YoutubeEmbed compact />
             </div>
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101624] p-3">
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">News</p>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524] p-3">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#7aa0c4]">News</p>
               <h2 className="mb-2 shrink-0 text-lg font-semibold">Headlines for today’s leaders</h2>
               <div className="min-h-0 flex-1 overflow-y-auto pr-1">
                 <NewsFeed items={market.news} loading={market.newsLoading} error={market.newsError} />
@@ -134,8 +134,8 @@ function LeaderCard({
   loading: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#101624] px-4 py-3">
-      <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{title}</p>
+    <div className="rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524] px-4 py-3">
+      <p className="text-xs uppercase tracking-[0.2em] text-[#7aa0c4]">{title}</p>
       {loading ? (
         <LoadPlaceholder className="mt-3 h-12 rounded-xl" />
       ) : stock ? (
