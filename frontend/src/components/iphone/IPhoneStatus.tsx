@@ -1,3 +1,5 @@
+import { formatUpdatedTime } from "@/lib/format";
+
 type IPhoneStatusProps = {
   source?: string;
   fallbackReason?: string | null;
@@ -17,14 +19,7 @@ export function IPhoneStatus({ source, fallbackReason, asOf }: IPhoneStatusProps
       <div className="flex items-center justify-between gap-2">
         <p className="font-medium">{demo ? "Demo data" : "Live data"}</p>
         {asOf ? (
-          <p className="opacity-80">
-            {new Date(asOf).toLocaleTimeString("en-US", {
-              hour: "numeric",
-              minute: "2-digit",
-              timeZone: "America/New_York",
-              timeZoneName: "short",
-            })}
-          </p>
+          <p className="opacity-80">{formatUpdatedTime(asOf)}</p>
         ) : null}
       </div>
       {fallbackReason ? <p className="mt-1 opacity-75">{fallbackReason}</p> : null}

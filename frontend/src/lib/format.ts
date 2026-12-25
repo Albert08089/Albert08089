@@ -37,18 +37,48 @@ export function formatMarketCap(value: number | null | undefined) {
   }).format(value);
 }
 
-export function formatTime(value: string | number | null | undefined) {
-  if (value == null) return "—";
+function parseTime(value: string | number | null | undefined) {
+  if (value == null) return null;
   const date = typeof value === "number" ? new Date(value * 1000) : new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return null;
+  return date;
+}
+
+/** Viewer IANA timezone from the runtime. In the browser this is the local zone. */
+export function localTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function localTimeOptions(): Intl.DateTimeFormatOptions {
+  return { timeZone: localTimeZone(), timeZoneName: "short" };
+}
+
+export function formatTime(value: string | number | null | undefined) {
+  const date = parseTime(value);
+  if (!date) return "—";
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "America/New_York",
-    timeZoneName: "short",
+    ...localTimeOptions(),
   }).format(date);
+}
+
+export function formatUpdatedAt(value: string | null | undefined) {
+  const date = parseTime(value);
+  if (!date) return "—";
+  return date.toLocaleString("en-US", localTimeOptions());
+}
+
+export function formatUpdatedTime(value: string | null | undefined) {
+  const date = parseTime(value);
+  if (!date) return "—";
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    ...localTimeOptions(),
+  });
 }
 
 export function changeTone(value: number) {
