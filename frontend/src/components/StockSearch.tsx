@@ -8,9 +8,10 @@ import type { SearchHit } from "@/lib/types";
 
 type StockSearchProps = {
   className?: string;
+  deskPathPrefix?: string;
 };
 
-export function StockSearch({ className = "" }: StockSearchProps) {
+export function StockSearch({ className = "", deskPathPrefix = "/stocks" }: StockSearchProps) {
   const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLFormElement>(null);
@@ -71,7 +72,7 @@ export function StockSearch({ className = "" }: StockSearchProps) {
     if (!next) return;
     setOpen(false);
     setQuery("");
-    router.push(`/stocks/${encodeURIComponent(next)}`);
+    router.push(`${deskPathPrefix}/${encodeURIComponent(next)}`);
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
