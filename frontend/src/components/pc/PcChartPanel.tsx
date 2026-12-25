@@ -95,7 +95,7 @@ export function PcChartPanel({
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex h-[28rem] items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
+    <div className="flex h-96 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
       {message}
     </div>
   );
