@@ -51,6 +51,36 @@ pub struct ChartPoint {
     pub volume: Option<u64>,
 }
 
+/// Fill gaps when a source omits open, high, or low.
+/// A missing open uses the previous close, or this bar's close on the first bar.
+/// A missing high or low uses the open and close. High and low are then widened
+/// so they still contain the body.
+pub fn fill_missing_ohlc(points: &mut [ChartPoint]) {
+    let mut previous_close = None;
+    for point in points.iter_mut() {
+        if !point.close.is_finite() {
+            continue;
+        }
+        let open = point
+            .open
+            .filter(|value| value.is_finite())
+            .or(previous_close)
+            .unwrap_or(point.close);
+        let high = point
+            .high
+            .filter(|value| value.is_finite())
+            .unwrap_or_else(|| open.max(point.close));
+        let low = point
+            .low
+            .filter(|value| value.is_finite())
+            .unwrap_or_else(|| open.min(point.close));
+        point.open = Some(open);
+        point.high = Some(high.max(open).max(point.close));
+        point.low = Some(low.min(open).min(point.close));
+        previous_close = Some(point.close);
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChartResponse {
@@ -138,5 +168,39 @@ pub fn leaders_from(stocks: &[StockQuote]) -> MarketLeaders {
         gainer,
         loser,
         most_active,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{fill_missing_ohlc, ChartPoint};
+
+    #[test]
+    fn fills_missing_ohlc_from_close() {
+        let mut points = vec![
+            ChartPoint {
+                time: 1,
+                open: None,
+                high: None,
+                low: None,
+                close: 10.0,
+                volume: None,
+            },
+            ChartPoint {
+                time: 2,
+                open: None,
+                high: Some(12.0),
+                low: None,
+                close: 11.0,
+                volume: None,
+            },
+        ];
+        fill_missing_ohlc(&mut points);
+        assert_eq!(points[0].open, Some(10.0));
+        assert_eq!(points[0].high, Some(10.0));
+        assert_eq!(points[0].low, Some(10.0));
+        assert_eq!(points[1].open, Some(10.0));
+        assert_eq!(points[1].high, Some(12.0));
+        assert_eq!(points[1].low, Some(10.0));
     }
 }

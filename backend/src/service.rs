@@ -10,8 +10,8 @@ use crate::config::{Config, MarketDataMode};
 use crate::demo;
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    leaders_from, ChartResponse, NewsResponse, SearchHit, SearchResponse, StatusResponse, StockQuote,
-    StocksResponse,
+    fill_missing_ohlc, leaders_from, ChartResponse, NewsResponse, SearchHit, SearchResponse,
+    StatusResponse, StockQuote, StocksResponse,
 };
 use crate::providers::{alphavantage, finnhub, news, yahoo};
 use crate::universe;
@@ -114,7 +114,7 @@ pub async fn get_chart(state: &AppState, raw_symbol: &str, range: &str) -> AppRe
     if let Some(cached) = state.charts.get(&cache_key) {
         return Ok(cached);
     }
-    let response = match state.config.market_data_mode {
+    let mut response = match state.config.market_data_mode {
         MarketDataMode::Demo => demo::chart(&symbol, range, None),
         MarketDataMode::Live => live_chart(state, &symbol, range).await?,
         MarketDataMode::Auto => match live_chart(state, &symbol, range).await {
@@ -122,6 +122,7 @@ pub async fn get_chart(state: &AppState, raw_symbol: &str, range: &str) -> AppRe
             Err(error) => demo::chart(&symbol, range, Some(error.to_string())),
         },
     };
+    fill_missing_ohlc(&mut response.points);
     state.charts.set(cache_key, response.clone());
     Ok(response)
 }
