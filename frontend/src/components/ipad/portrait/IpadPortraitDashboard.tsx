@@ -46,10 +46,10 @@ export function IpadPortraitDashboard({
 
   return (
     <div
-      className="min-h-screen bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
+      className="relative min-h-screen bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
       data-ipad-view="portrait-dashboard"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.16),_transparent_55%)]" />
+      <div className="ipad-glow pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.16),_transparent_55%)]" />
       <IpadMarketHeader deskPathPrefix={deskPathPrefix} stocks={stocks?.stocks} />
 
       <main className="relative mx-auto flex max-w-4xl flex-col gap-4 px-5 py-5">

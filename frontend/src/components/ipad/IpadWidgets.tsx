@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import { Brand } from "@/components/Brand";
 import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { Sparkline } from "@/components/Sparkline";
@@ -24,14 +23,17 @@ import type {
   StockQuote,
 } from "@/lib/types";
 
+import { IpadBrand } from "./IpadBrand";
 import { IPAD_SORTS } from "./market";
+import "./ipad.css";
 
 export function IpadBoot() {
   return (
     <div
-      className="flex min-h-screen items-center justify-center bg-[#070b14] text-slate-400"
+      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#070b14] text-slate-400"
       data-ipad-view="boot"
     >
+      <IpadBrand href="/" />
       Loading iPad desk…
     </div>
   );
@@ -40,7 +42,7 @@ export function IpadBoot() {
 export function IpadTickerTape({ stocks }: { stocks: StockQuote[] }) {
   const loop = [...stocks, ...stocks];
   return (
-    <div className="overflow-hidden border-t border-white/5 bg-black/20">
+    <div className="ipad-ticker overflow-hidden border-t border-white/5 bg-black/20">
       <div className="flex min-w-max animate-[ticker_40s_linear_infinite] gap-8 px-5 py-2 text-sm">
         {loop.map((stock, index) => (
           <span key={`${stock.symbol}-${index}`} className="flex items-center gap-2 text-slate-300">
@@ -62,10 +64,10 @@ export function IpadMarketHeader({
   stocks?: StockQuote[];
 }) {
   return (
-    <header className="relative border-b border-white/10">
+    <header className="ipad-header relative border-b border-white/10">
       <div className="flex items-center justify-between gap-4 px-5 py-4">
         <div className="shrink-0">
-          <Brand href={deskPathPrefix === "/stocks" ? "/" : "/ipad"} />
+          <IpadBrand href={deskPathPrefix === "/stocks" ? "/" : "/ipad"} />
         </div>
         <div className="w-[min(100%,22rem)] shrink-0">
           <StockSearch deskPathPrefix={deskPathPrefix} />
@@ -85,10 +87,10 @@ export function IpadDeskHeader({
 }) {
   const homeHref = deskPathPrefix === "/stocks" ? "/" : "/ipad";
   return (
-    <header className="border-b border-white/10">
+    <header className="ipad-header border-b border-white/10">
       <div className="flex items-center justify-between gap-4 px-5 py-4">
-        <div className="flex shrink-0 items-center gap-4">
-          <Brand href={homeHref} compact />
+        <div className="flex min-w-0 shrink items-center gap-4">
+          <IpadBrand href={homeHref} compact />
           <h1 className="whitespace-nowrap text-2xl font-semibold">{symbol} desk</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -97,7 +99,7 @@ export function IpadDeskHeader({
           </div>
           <Link
             href={homeHref}
-            className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-4 text-sm text-slate-300 hover:text-white"
+            className="ipad-accent-btn inline-flex min-h-11 items-center rounded-full border border-white/10 px-4 text-sm text-slate-300 hover:text-white"
           >
             Back to market
           </Link>
@@ -155,14 +157,14 @@ export function IpadLeaderCard({
       <button
         type="button"
         onClick={() => onSelect(stock.symbol)}
-        className="min-h-11 shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4 text-left hover:border-cyan-300/40"
+        className="ipad-card ipad-card-hover min-h-11 shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4 text-left"
       >
         {body}
       </button>
     );
   }
 
-  return <div className="shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4">{body}</div>;
+  return <div className="ipad-card shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4">{body}</div>;
 }
 
 export function IpadSelectedQuote({
@@ -173,7 +175,7 @@ export function IpadSelectedQuote({
   deskPathPrefix: string;
 }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#101624] p-5">
+    <div className="ipad-card rounded-3xl border border-white/10 bg-[#101624] p-5">
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Selected name</p>
       {stock ? (
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
@@ -191,7 +193,7 @@ export function IpadSelectedQuote({
           </div>
           <Link
             href={`${deskPathPrefix}/${stock.symbol}`}
-            className="inline-flex min-h-11 items-center rounded-full border border-cyan-300/30 px-4 text-sm text-cyan-200 hover:bg-cyan-300/10"
+            className="ipad-accent-btn inline-flex min-h-11 items-center rounded-full border border-cyan-300/30 px-4 text-sm text-cyan-200 hover:bg-cyan-300/10"
           >
             Open {stock.symbol} desk
           </Link>
@@ -254,7 +256,7 @@ export function IpadWatchlist({
   columns: 1 | 2;
 }) {
   return (
-    <div className="shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4">
+    <div className="ipad-card shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4">
       <div className="mb-3">
         <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Universe</p>
         <h2 className="text-lg font-semibold">Top AI and tech stocks</h2>
@@ -263,7 +265,7 @@ export function IpadWatchlist({
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder="Filter by ticker, name, or sector"
-        className="mb-3 min-h-11 w-full rounded-full border border-white/10 bg-black/20 px-4 text-sm outline-none ring-cyan-300/40 placeholder:text-slate-500 focus:ring"
+        className="ipad-input mb-3 min-h-11 w-full rounded-full border border-white/10 bg-black/20 px-4 text-sm outline-none ring-cyan-300/40 placeholder:text-slate-500 focus:ring"
       />
       <div className="mb-3 flex flex-wrap gap-2">
         {IPAD_SORTS.map((item) => (
@@ -272,7 +274,7 @@ export function IpadWatchlist({
             type="button"
             onClick={() => onSortChange(item.id)}
             className={`min-h-11 rounded-full px-3 text-sm ${
-              sort === item.id ? "bg-white text-slate-950" : "bg-white/5 text-slate-300 hover:bg-white/10"
+              sort === item.id ? "ipad-sort-active bg-white text-slate-950" : "bg-white/5 text-slate-300 hover:bg-white/10"
             }`}
           >
             {item.label}
@@ -298,8 +300,8 @@ export function IpadWatchlist({
                 onClick={() => onSelect(stock.symbol)}
                 className={`flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border px-3 py-2 text-left ${
                   stock.symbol === selected
-                    ? "border-cyan-300/40 bg-cyan-400/10"
-                    : "border-white/10 bg-black/20 hover:border-cyan-300/30"
+                    ? "ipad-selected border-cyan-300/40 bg-cyan-400/10"
+                    : "ipad-card-hover border-white/10 bg-black/20 hover:border-cyan-300/30"
                 }`}
               >
                 <span>
@@ -338,7 +340,7 @@ export function IpadNewsPanel({
   emptyMessage?: string;
 }) {
   return (
-    <section className="rounded-3xl border border-white/10 bg-[#101624] p-5">
+    <section className="ipad-card rounded-3xl border border-white/10 bg-[#101624] p-5">
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">News</p>
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>
       <NewsFeed items={items} loading={loading} error={error} emptyMessage={emptyMessage} />
@@ -348,7 +350,7 @@ export function IpadNewsPanel({
 
 export function IpadDeskQuote({ stock }: { stock: StockQuote }) {
   return (
-    <section className="rounded-3xl border border-white/10 bg-[#101624] p-5">
+    <section className="ipad-card rounded-3xl border border-white/10 bg-[#101624] p-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-slate-400">{stock.sector}</p>
@@ -389,7 +391,7 @@ export function IpadDeskStats({
   return (
     <dl className={`grid gap-3 ${columns === 4 ? "grid-cols-4" : "grid-cols-2"}`}>
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-2xl border border-white/10 bg-black/20 p-4">
+        <div key={stat.label} className="ipad-card rounded-2xl border border-white/10 bg-black/20 p-4">
           <dt className="text-xs uppercase tracking-wide text-slate-500">{stat.label}</dt>
           <dd className="mt-1 text-sm text-white">{stat.value}</dd>
         </div>

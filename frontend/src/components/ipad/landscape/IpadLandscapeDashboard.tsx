@@ -45,9 +45,10 @@ export function IpadLandscapeDashboard({
 
   return (
     <div
-      className="flex h-screen flex-col overflow-hidden bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
+      className="relative flex h-screen flex-col overflow-hidden bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
       data-ipad-view="landscape-dashboard"
     >
+      <div className="ipad-glow pointer-events-none absolute inset-x-0 top-0 h-56" />
       <IpadMarketHeader deskPathPrefix={deskPathPrefix} stocks={stocks?.stocks} />
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
