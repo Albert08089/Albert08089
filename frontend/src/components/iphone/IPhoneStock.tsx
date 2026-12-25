@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { IPhoneChart } from "@/components/iphone/IPhoneChart";
 import { IPhoneSearch } from "@/components/iphone/IPhoneSearch";
@@ -45,9 +46,9 @@ export function IPhoneStock({ symbol }: { symbol: string }) {
         ) : null}
 
         {page.loading ? (
-          <div className="h-28 animate-pulse rounded-3xl bg-white/5" />
+          <LoadPlaceholder className="h-28 rounded-3xl" />
         ) : page.stock ? (
-          <section className="rounded-3xl border border-white/10 bg-[#101624] p-4">
+          <section className="load-reveal rounded-3xl border border-white/10 bg-[#101624] p-4">
             <p className="text-sm text-slate-400">{page.stock.sector}</p>
             <h2 className="text-2xl font-semibold">{page.stock.name}</h2>
             <div className="mt-3 flex items-baseline justify-between gap-3">

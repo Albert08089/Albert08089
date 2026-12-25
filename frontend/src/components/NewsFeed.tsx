@@ -1,3 +1,4 @@
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { formatTime, isSafeHttpUrl } from "@/lib/format";
 import type { NewsItem } from "@/lib/types";
 
@@ -26,10 +27,7 @@ export function NewsFeed({
     return (
       <div className="space-y-3">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-20 animate-pulse rounded-2xl bg-white/5"
-          />
+          <LoadPlaceholder key={index} className="h-20 rounded-2xl" />
         ))}
       </div>
     );
@@ -44,7 +42,7 @@ export function NewsFeed({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="load-reveal space-y-3">
       {items.map((item) => {
         const href = isSafeHttpUrl(item.url) ? item.url : undefined;
         const content = (

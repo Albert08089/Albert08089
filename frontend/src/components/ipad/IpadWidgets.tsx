@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { Brand } from "@/components/Brand";
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { Sparkline } from "@/components/Sparkline";
 import { StockChart } from "@/components/StockChart";
@@ -133,9 +134,9 @@ export function IpadLeaderCard({
     <>
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{title}</p>
       {loading ? (
-        <div className="mt-4 h-16 animate-pulse rounded-2xl bg-white/5" />
+        <LoadPlaceholder className="mt-4 h-16 rounded-2xl" />
       ) : stock ? (
-        <div className="mt-3">
+        <div className="load-reveal mt-3">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-2xl font-semibold">{stock.symbol}</h3>
             <span className={changeTone(stock.changePercent)}>{formatPercent(stock.changePercent)}</span>
@@ -281,7 +282,7 @@ export function IpadWatchlist({
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="h-16 animate-pulse rounded-2xl bg-white/5" />
+            <LoadPlaceholder key={index} className="h-16 rounded-2xl" />
           ))}
         </div>
       ) : stocks.length === 0 ? (
@@ -289,7 +290,7 @@ export function IpadWatchlist({
           No stocks match that filter.
         </div>
       ) : (
-        <ul className={columns === 2 ? "grid grid-cols-2 gap-3" : "space-y-2"}>
+        <ul className={`load-reveal ${columns === 2 ? "grid grid-cols-2 gap-3" : "space-y-2"}`}>
           {stocks.map((stock) => (
             <li key={stock.symbol}>
               <button

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { Brand } from "@/components/Brand";
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { Sparkline } from "@/components/Sparkline";
 import { IPhoneChart } from "@/components/iphone/IPhoneChart";
@@ -138,7 +139,7 @@ export function IPhoneHome() {
           {market.loading ? (
             <div className="space-y-2">
               {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="h-16 animate-pulse rounded-2xl bg-white/5" />
+                <LoadPlaceholder key={index} className="h-16 rounded-2xl" />
               ))}
             </div>
           ) : market.visibleStocks.length === 0 ? (
@@ -146,7 +147,7 @@ export function IPhoneHome() {
               No stocks match that filter.
             </div>
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="load-reveal divide-y divide-white/5">
               {market.visibleStocks.map((stock) => (
                 <li key={stock.symbol}>
                   <button
@@ -211,14 +212,14 @@ function LeaderChip({
     >
       <p className="truncate text-[10px] uppercase tracking-[0.12em] text-slate-400">{title}</p>
       {loading ? (
-        <div className="mt-3 h-10 animate-pulse rounded-xl bg-white/5" />
+        <LoadPlaceholder className="mt-3 h-10 rounded-xl" />
       ) : stock ? (
-        <>
+        <div className="load-reveal">
           <p className="mt-2 truncate text-base font-semibold text-white">{stock.symbol}</p>
           <p className={`truncate text-sm ${changeTone(stock.changePercent)}`}>
             {formatPercent(stock.changePercent)}
           </p>
-        </>
+        </div>
       ) : (
         <p className="mt-2 text-sm text-slate-400">—</p>
       )}

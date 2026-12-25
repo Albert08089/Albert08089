@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Chart3D } from "@/components/Chart3D";
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { IPhoneCandlestickChart } from "@/components/iphone/IPhoneCandlestickChart";
 import type { ChartPoint, ChartRange } from "@/lib/types";
 
@@ -66,7 +67,7 @@ export function IPhoneChart({
       {error ? (
         <EmptyChart message={error} />
       ) : points.length === 0 && loading ? (
-        <EmptyChart message="Loading chart…" />
+        <EmptyChart message="Loading chart…" loading />
       ) : points.length === 0 ? (
         <EmptyChart message="No chart points are available for this range." />
       ) : (
@@ -83,10 +84,11 @@ export function IPhoneChart({
   );
 }
 
-function EmptyChart({ message }: { message: string }) {
+function EmptyChart({ message, loading }: { message: string; loading?: boolean }) {
   return (
-    <div className="flex h-72 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
-      {message}
+    <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
+      {loading ? <LoadPlaceholder className="load-shimmer-overlay inset-3 rounded-2xl" /> : null}
+      <span className={loading ? "relative z-10" : undefined}>{message}</span>
     </div>
   );
 }

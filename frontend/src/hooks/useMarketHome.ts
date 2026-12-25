@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchChart, fetchMarketNews, fetchStocks } from "@/lib/api";
 import type {
@@ -27,18 +27,22 @@ export function useMarketHome() {
   const [chartError, setChartError] = useState<string | null>(null);
   const [newsError, setNewsError] = useState<string | null>(null);
 
+  const quotesReady = useRef(false);
+  const newsReady = useRef(false);
+
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      setLoading(true);
-      setNewsLoading(true);
+      if (!quotesReady.current) setLoading(true);
+      if (!newsReady.current) setNewsLoading(true);
       setError(null);
       setNewsError(null);
       try {
         const payload = await fetchStocks();
         if (cancelled) return;
         setStocks(payload);
+        quotesReady.current = true;
         if (!payload.stocks.some((stock) => stock.symbol === selected) && payload.stocks[0]) {
           setSelected(payload.stocks[0].symbol);
         }
@@ -52,7 +56,10 @@ export function useMarketHome() {
 
       try {
         const payload = await fetchMarketNews();
-        if (!cancelled) setNews(payload.items);
+        if (!cancelled) {
+          setNews(payload.items);
+          newsReady.current = true;
+        }
       } catch (err) {
         if (!cancelled) {
           setNewsError(err instanceof Error ? err.message : "Unable to load news");

@@ -37,3 +37,66 @@ body {
     transform: translateX(-50%);
   }
 }
+
+/* Data-load shimmer: linear transform on a compositor layer so iPhone/iPad
+   Safari and desktop stay at a steady frame rate. Opacity pulse is avoided
+   because it repaints every skeleton and stutters on mobile GPUs. */
+.load-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: rgb(255 255 255 / 0.05);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.load-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.14) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: load-shimmer 1.4s linear infinite;
+  will-change: transform;
+}
+
+.load-shimmer-overlay {
+  position: absolute;
+}
+
+@keyframes load-shimmer {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.load-reveal {
+  animation: load-reveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes load-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-shimmer::after,
+  .load-reveal {
+    animation: none;
+  }
+
+  .load-shimmer::after {
+    transform: none;
+    opacity: 0.35;
+  }
+}
