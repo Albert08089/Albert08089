@@ -7,13 +7,15 @@ import type {
   StocksResponse,
 } from "./types";
 
-const DEFAULT_API = "http://localhost:8080";
+const DEFAULT_BACKEND = "http://127.0.0.1:8080";
 
 export function apiBaseUrl() {
   if (typeof window === "undefined") {
-    return process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API;
+    return process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_BACKEND;
   }
-  return process.env.NEXT_PUBLIC_API_URL || DEFAULT_API;
+  // Same-origin calls go through the Next.js rewrite to the Rust API.
+  // Set NEXT_PUBLIC_API_URL only when the browser should call the backend directly.
+  return process.env.NEXT_PUBLIC_API_URL || "";
 }
 
 export class ApiError extends Error {
