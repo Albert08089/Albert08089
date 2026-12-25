@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
 
 import { Brand } from "@/components/Brand";
 import { NewsFeed } from "@/components/NewsFeed";
@@ -10,7 +9,7 @@ import { Sparkline } from "@/components/Sparkline";
 import { StatusBanner } from "@/components/StatusBanner";
 import { FloatingTickers } from "@/components/FloatingTickers";
 import { StockChart } from "@/components/StockChart";
-import { fetchChart, fetchMarketNews, fetchStocks } from "@/lib/api";
+import { useMarketHome } from "@/hooks/useMarketHome";
 import {
   changeTone,
   formatChange,
@@ -18,13 +17,7 @@ import {
   formatPrice,
   formatVolume,
 } from "@/lib/format";
-import type {
-  ChartRange,
-  NewsItem,
-  SortMode,
-  StockQuote,
-  StocksResponse,
-} from "@/lib/types";
+import type { SortMode, StockQuote } from "@/lib/types";
 
 const SORTS: { id: SortMode; label: string }[] = [
   { id: "movers", label: "Top movers" },
@@ -35,118 +28,7 @@ const SORTS: { id: SortMode; label: string }[] = [
 ];
 
 export function Dashboard() {
-  const [stocks, setStocks] = useState<StocksResponse | null>(null);
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [selected, setSelected] = useState("NVDA");
-  const [range, setRange] = useState<ChartRange>("1d");
-  const [sort, setSort] = useState<SortMode>("movers");
-  const [query, setQuery] = useState("");
-  const [chartPoints, setChartPoints] = useState<{ time: number; close: number; open: number | null; high: number | null; low: number | null; volume: number | null }[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [chartLoading, setChartLoading] = useState(true);
-  const [newsLoading, setNewsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [chartError, setChartError] = useState<string | null>(null);
-  const [newsError, setNewsError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      setNewsLoading(true);
-      setError(null);
-      setNewsError(null);
-      try {
-        const payload = await fetchStocks();
-        if (cancelled) return;
-        setStocks(payload);
-        if (!payload.stocks.some((stock) => stock.symbol === selected) && payload.stocks[0]) {
-          setSelected(payload.stocks[0].symbol);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Unable to load stocks");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-
-      try {
-        const payload = await fetchMarketNews();
-        if (!cancelled) setNews(payload.items);
-      } catch (err) {
-        if (!cancelled) {
-          setNewsError(err instanceof Error ? err.message : "Unable to load news");
-        }
-      } finally {
-        if (!cancelled) setNewsLoading(false);
-      }
-    }
-
-    load();
-    const timer = window.setInterval(load, 45_000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-    // selected is only used to recover a missing ticker after the first load
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadChart() {
-      setChartLoading(true);
-      setChartError(null);
-      try {
-        const payload = await fetchChart(selected, range);
-        if (!cancelled) setChartPoints(payload.points);
-      } catch (err) {
-        if (!cancelled) {
-          setChartPoints([]);
-          setChartError(err instanceof Error ? err.message : "Unable to load chart");
-        }
-      } finally {
-        if (!cancelled) setChartLoading(false);
-      }
-    }
-    loadChart();
-    return () => {
-      cancelled = true;
-    };
-  }, [selected, range]);
-
-  const selectedStock = stocks?.stocks.find((stock) => stock.symbol === selected) ?? null;
-
-  const visibleStocks = useMemo(() => {
-    const rows = [...(stocks?.stocks ?? [])];
-    const filtered = query.trim()
-      ? rows.filter((stock) => {
-          const needle = query.trim().toLowerCase();
-          return (
-            stock.symbol.toLowerCase().includes(needle) ||
-            stock.name.toLowerCase().includes(needle) ||
-            stock.sector.toLowerCase().includes(needle)
-          );
-        })
-      : rows;
-
-    switch (sort) {
-      case "gainers":
-        return filtered.sort((a, b) => b.changePercent - a.changePercent);
-      case "losers":
-        return filtered.sort((a, b) => a.changePercent - b.changePercent);
-      case "active":
-        return filtered.sort((a, b) => b.volume - a.volume);
-      case "name":
-        return filtered.sort((a, b) => a.symbol.localeCompare(b.symbol));
-      default:
-        return filtered.sort(
-          (a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent),
-        );
-    }
-  }, [stocks, query, sort]);
+  const market = useMarketHome();
 
   return (
     <div className="min-h-screen bg-[#070b14] text-slate-100">
@@ -164,36 +46,36 @@ export function Dashboard() {
             </p>
           </div>
         </div>
-        {stocks?.stocks.length ? <TickerTape stocks={stocks.stocks} /> : null}
+        {market.stocks?.stocks.length ? <TickerTape stocks={market.stocks.stocks} /> : null}
       </header>
 
       <main className="relative mx-auto flex max-w-7xl flex-col gap-6 overflow-x-hidden px-4 py-6 sm:px-6">
-        {error ? (
+        {market.error ? (
           <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-5">
             <p className="font-medium text-rose-100">Could not reach the market API</p>
-            <p className="mt-1 text-sm text-rose-100/80">{error}</p>
+            <p className="mt-1 text-sm text-rose-100/80">{market.error}</p>
             <p className="mt-2 text-xs text-rose-100/70">
               Start the Rust backend on port 8080, then refresh this page.
             </p>
           </div>
         ) : null}
 
-        {stocks ? (
+        {market.stocks ? (
           <StatusBanner
-            source={stocks.source}
-            fallbackReason={stocks.fallbackReason}
-            asOf={stocks.asOf}
+            source={market.stocks.source}
+            fallbackReason={market.stocks.fallbackReason}
+            asOf={market.stocks.asOf}
           />
         ) : null}
 
-        {stocks?.stocks.length ? (
-          <FloatingTickers stocks={stocks.stocks} onSelect={setSelected} />
+        {market.stocks?.stocks.length ? (
+          <FloatingTickers stocks={market.stocks.stocks} onSelect={market.setSelected} />
         ) : null}
 
         <section className="grid gap-4 md:grid-cols-3">
-          <LeaderCard title="Top gainer" stock={stocks?.leaders.gainer} loading={loading} />
-          <LeaderCard title="Top loser" stock={stocks?.leaders.loser} loading={loading} />
-          <LeaderCard title="Most active" stock={stocks?.leaders.mostActive} loading={loading} />
+          <LeaderCard title="Top gainer" stock={market.stocks?.leaders.gainer} loading={market.loading} />
+          <LeaderCard title="Top loser" stock={market.stocks?.leaders.loser} loading={market.loading} />
+          <LeaderCard title="Most active" stock={market.stocks?.leaders.mostActive} loading={market.loading} />
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.9fr)]">
@@ -202,18 +84,18 @@ export function Dashboard() {
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Selected name</p>
-                  {selectedStock ? (
+                  {market.selectedStock ? (
                     <>
                       <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                        <h2 className="text-3xl font-semibold">{selectedStock.symbol}</h2>
-                        <span className="text-slate-400">{selectedStock.name}</span>
+                        <h2 className="text-3xl font-semibold">{market.selectedStock.symbol}</h2>
+                        <span className="text-slate-400">{market.selectedStock.name}</span>
                       </div>
                       <div className="mt-2 flex flex-wrap items-baseline gap-3">
                         <span className="text-2xl font-medium">
-                          {formatPrice(selectedStock.price, selectedStock.currency)}
+                          {formatPrice(market.selectedStock.price, market.selectedStock.currency)}
                         </span>
-                        <span className={changeTone(selectedStock.changePercent)}>
-                          {formatChange(selectedStock.change)} ({formatPercent(selectedStock.changePercent)})
+                        <span className={changeTone(market.selectedStock.changePercent)}>
+                          {formatChange(market.selectedStock.change)} ({formatPercent(market.selectedStock.changePercent)})
                         </span>
                       </div>
                     </>
@@ -221,24 +103,24 @@ export function Dashboard() {
                     <p className="mt-2 text-slate-400">Select a ticker from the list.</p>
                   )}
                 </div>
-                {selectedStock ? (
+                {market.selectedStock ? (
                   <Link
-                    href={`/stocks/${selectedStock.symbol}`}
+                    href={`/stocks/${market.selectedStock.symbol}`}
                     className="rounded-full border border-cyan-300/30 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-300/10"
                   >
-                    Open {selectedStock.symbol} desk
+                    Open {market.selectedStock.symbol} desk
                   </Link>
                 ) : null}
               </div>
             </div>
 
             <StockChart
-              points={chartPoints}
-              range={range}
-              onRangeChange={setRange}
-              positive={(selectedStock?.changePercent ?? 0) >= 0}
-              loading={chartLoading}
-              error={chartError}
+              points={market.chartPoints}
+              range={market.range}
+              onRangeChange={market.setRange}
+              positive={(market.selectedStock?.changePercent ?? 0) >= 0}
+              loading={market.chartLoading}
+              error={market.chartError}
             />
 
             <div className="rounded-3xl border border-white/10 bg-[#101624] p-5">
@@ -248,8 +130,8 @@ export function Dashboard() {
                   <h2 className="text-lg font-semibold">Top AI and tech stocks</h2>
                 </div>
                 <input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  value={market.query}
+                  onChange={(event) => market.setQuery(event.target.value)}
                   placeholder="Filter by ticker, name, or sector"
                   className="w-full rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm outline-none ring-cyan-300/40 placeholder:text-slate-500 focus:ring lg:w-72"
                 />
@@ -259,9 +141,9 @@ export function Dashboard() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSort(item.id)}
+                    onClick={() => market.setSort(item.id)}
                     className={`rounded-full px-3 py-1 text-xs ${
-                      sort === item.id
+                      market.sort === item.id
                         ? "bg-white text-slate-950"
                         : "bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
@@ -271,13 +153,13 @@ export function Dashboard() {
                 ))}
               </div>
 
-              {loading ? (
+              {market.loading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 6 }).map((_, index) => (
                     <div key={index} className="h-14 animate-pulse rounded-2xl bg-white/5" />
                   ))}
                 </div>
-              ) : visibleStocks.length === 0 ? (
+              ) : market.visibleStocks.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-400">
                   No stocks match that filter.
                 </div>
@@ -294,13 +176,13 @@ export function Dashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {visibleStocks.map((stock) => (
+                      {market.visibleStocks.map((stock) => (
                         <tr
                           key={stock.symbol}
                           className={`cursor-pointer border-t border-white/5 hover:bg-white/[0.03] ${
-                            stock.symbol === selected ? "bg-cyan-400/5" : ""
+                            stock.symbol === market.selected ? "bg-cyan-400/5" : ""
                           }`}
-                          onClick={() => setSelected(stock.symbol)}
+                          onClick={() => market.setSelected(stock.symbol)}
                         >
                           <td className="px-3 py-3">
                             <div className="font-medium text-white">{stock.symbol}</div>
@@ -329,7 +211,7 @@ export function Dashboard() {
           <aside className="min-w-0 rounded-3xl border border-white/10 bg-[#101624] p-5">
             <p className="text-xs uppercase tracking-[0.2em] text-slate-400">News</p>
             <h2 className="mb-4 text-lg font-semibold">Headlines for today’s leaders</h2>
-            <NewsFeed items={news} loading={newsLoading} error={newsError} />
+            <NewsFeed items={market.news} loading={market.newsLoading} error={market.newsError} />
           </aside>
         </section>
       </main>

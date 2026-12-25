@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
+
+import { DeviceProvider } from "@/components/DeviceProvider";
+import { resolveDeviceClass } from "@/lib/device";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,15 +22,27 @@ export const metadata: Metadata = {
     "modern trades tracks top AI and tech stocks with live charts and headlines. Information is power.",
 };
 
-export default function RootLayout({
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#070b14",
+};
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headerStore = await headers();
+  const initialDevice = resolveDeviceClass({
+    userAgent: headerStore.get("user-agent"),
+  });
+
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
+        <DeviceProvider initialDevice={initialDevice}>{children}</DeviceProvider>
       </body>
     </html>
   );
