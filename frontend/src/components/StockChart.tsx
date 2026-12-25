@@ -86,14 +86,26 @@ export function StockChart({
 
       {error ? (
         <EmptyChart message={error} />
-      ) : loading ? (
+      ) : data.length === 0 && loading ? (
         <EmptyChart message="Loading chart…" />
       ) : data.length === 0 ? (
         <EmptyChart message="No chart points are available for this range." />
       ) : view === "3d" ? (
-        <Chart3D points={points} positive={positive} />
+        <div className="relative">
+          <Chart3D points={points} positive={positive} />
+          {loading ? (
+            <p className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+              Updating chart…
+            </p>
+          ) : null}
+        </div>
       ) : (
-        <div className="h-96 w-full">
+        <div className="relative h-96 w-full">
+          {loading ? (
+            <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+              Updating chart…
+            </p>
+          ) : null}
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <defs>
@@ -133,6 +145,9 @@ export function StockChart({
                 stroke={color}
                 fill="url(#priceFill)"
                 strokeWidth={2}
+                isAnimationActive
+                animationDuration={700}
+                animationEasing="ease-out"
               />
             </AreaChart>
           </ResponsiveContainer>
