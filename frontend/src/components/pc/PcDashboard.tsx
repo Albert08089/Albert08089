@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
+import { YoutubeEmbed } from "@/components/YoutubeEmbed";
 import { PcChartPanel } from "@/components/pc/PcChartPanel";
 import { PcHeader } from "@/components/pc/PcHeader";
 import { PcStatus } from "@/components/pc/PcStatus";
@@ -105,11 +106,16 @@ export function PcDashboard() {
             />
           </div>
 
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101624] p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">News</p>
-            <h2 className="mb-3 shrink-0 text-lg font-semibold">Headlines for today’s leaders</h2>
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-              <NewsFeed items={market.news} loading={market.newsLoading} error={market.newsError} />
+          <aside className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
+            <div className="shrink-0">
+              <YoutubeEmbed compact />
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101624] p-3">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">News</p>
+              <h2 className="mb-2 shrink-0 text-lg font-semibold">Headlines for today’s leaders</h2>
+              <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                <NewsFeed items={market.news} loading={market.newsLoading} error={market.newsError} />
+              </div>
             </div>
           </aside>
         </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusBanner } from "@/components/StatusBanner";
+import { YoutubeEmbed } from "@/components/YoutubeEmbed";
 
 import {
   IpadApiError,
@@ -54,6 +55,10 @@ export function IpadLandscapeDashboard({
         {stocks ? (
           <StatusBanner source={stocks.source} fallbackReason={stocks.fallbackReason} asOf={stocks.asOf} />
         ) : null}
+
+        <div className="shrink-0">
+          <YoutubeEmbed compact />
+        </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-[280px_minmax(0,1fr)_300px] gap-3">
           <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto">
