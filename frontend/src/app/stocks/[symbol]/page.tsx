@@ -1,5 +1,5 @@
 import { DeviceSwitch } from "@/components/DeviceSwitch";
-import { StockDesk } from "@/components/StockDesk";
+import { IpadStockDesk } from "@/components/ipad";
 import { IPhoneStock } from "@/components/iphone/IPhoneStock";
 import { PcStockDesk } from "@/components/pc";
 
@@ -13,7 +13,7 @@ export default async function StockPage({
   return (
     <DeviceSwitch
       iphone={<IPhoneStock symbol={ticker} />}
-      ipad={<StockDesk symbol={ticker} />}
+      ipad={<IpadStockDesk symbol={ticker} />}
       pc={<PcStockDesk symbol={ticker} />}
     />
   );
