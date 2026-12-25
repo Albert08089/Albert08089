@@ -55,7 +55,7 @@ Open [http://localhost:3000](http://localhost:3000). Use the header search to lo
 
 The UI picks an iPhone, iPad, or PC view from the device class. Phone-sized screens get the dedicated iPhone layout. Wide desktop screens get the dedicated PC desk. iPad uses its own portrait and landscape desks. Add `?device=iphone`, `?device=ipad`, or `?device=pc` to force a view while testing.
 
-A small **Tip** button sits in the bottom-right corner of every view. It opens a Stripe Payment Link where visitors can leave a voluntary tip to keep this free market-information site running. The visitor chooses the amount.
+A small **Donations 🙏** button sits in the bottom-right corner of every view. It opens a Stripe payment window. These are donations to build a better app. The visitor chooses the amount.
 
 The browser calls `/api/*` on the Next.js origin. Next.js proxies those requests to the Rust API, so the UI keeps working when the page is opened from another host or a forwarded URL. The Rust routes are also available directly on port 8080.
 
