@@ -7,9 +7,12 @@ import type { Candle } from "@/lib/candles";
 import type { chart3dLayout } from "@/lib/chart3dLayout";
 import {
   CHART_DOWN,
+  CHART_DOWN_EDGE,
+  CHART_DOWN_SIDE,
   CHART_DOWN_TOP,
   CHART_DOWN_WICK,
   CHART_UP,
+  CHART_UP_EDGE,
   CHART_UP_SIDE,
   CHART_UP_TOP,
   CHART_UP_WICK,
@@ -25,17 +28,19 @@ type CandleTransform = {
   height: number;
 };
 
-// Bake top-cap tint and vertical gradient into the box; directional lights shade the turning sides.
+// Bake a top-cap tint, a deeper base, and a crisp vertical falloff so faces stay sharp without bloom.
 function shadedCandleBox(up: boolean) {
   const box = new THREE.BoxGeometry();
   const { position, normal } = box.attributes;
   const sideColor = new THREE.Color(up ? CHART_UP : CHART_DOWN);
   const topColor = new THREE.Color(up ? CHART_UP_TOP : CHART_DOWN_TOP);
+  const sideShade = new THREE.Color(up ? CHART_UP_SIDE : CHART_DOWN_SIDE);
   const colors: number[] = [];
 
   for (let i = 0; i < position.count; i++) {
-    const color = normal.getY(i) > 0.5 ? topColor.clone() : sideColor.clone();
-    if (position.getY(i) < 0) color.multiplyScalar(0.86);
+    const ny = normal.getY(i);
+    const color = ny > 0.5 ? topColor.clone() : ny < -0.5 ? sideShade.clone() : sideColor.clone();
+    if (ny < 0.5 && position.getY(i) < 0) color.multiplyScalar(0.78);
     colors.push(color.r, color.g, color.b);
   }
 
@@ -43,15 +48,25 @@ function shadedCandleBox(up: boolean) {
   return box;
 }
 
-function bodyMaterial(up: boolean) {
+function bodyMaterial() {
   return new THREE.MeshPhongMaterial({
     color: 0xffffff,
-    emissive: new THREE.Color(up ? CHART_UP_SIDE : CHART_DOWN),
-    emissiveIntensity: up ? 0.2 : 0.16,
-    specular: new THREE.Color(up ? CHART_UP_TOP : CHART_DOWN_TOP),
-    shininess: 40,
+    specular: new THREE.Color("#f4fbff"),
+    shininess: 86,
     vertexColors: true,
   });
+}
+
+function applyCandleTransform(
+  object: THREE.Object3D,
+  item: CandleTransform,
+  yaw: number,
+  side: number,
+) {
+  object.position.set(item.x, item.y, 0);
+  object.rotation.set(PITCH, yaw, 0);
+  object.scale.set(side, item.height, side);
+  object.updateMatrix();
 }
 
 type MeshProps = {
@@ -104,27 +119,30 @@ export const CandleMeshes = memo(function CandleMeshes({
 
     const scene = new THREE.Scene();
     // Three.js divides Phong diffuse by PI, so scale light intensities accordingly.
-    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 3.6);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 4.1);
     keyLight.position.set(-3.4, 2.3, 2.3);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x9bd8ff, 0.35);
+    const fillLight = new THREE.DirectionalLight(0xd7ecff, 0.55);
+    fillLight.position.set(2.6, 1.1, 1.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0x9bd8ff, 0.42);
     rimLight.position.set(3.4, -0.4, 0.6);
     scene.add(rimLight);
 
-    const upMaterial = bodyMaterial(true);
-    const downMaterial = bodyMaterial(false);
-    const wickMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.72 });
-
-    const upTransforms: CandleTransform[] = [];
-    const downTransforms: CandleTransform[] = [];
+    const bodyMat = bodyMaterial();
+    const wickMaterial = new THREE.MeshBasicMaterial();
+    const upEdgeMaterial = new THREE.LineBasicMaterial({ color: CHART_UP_EDGE });
+    const downEdgeMaterial = new THREE.LineBasicMaterial({ color: CHART_DOWN_EDGE });
 
     const { slot, xFor, yFor } = layout;
     // Square cross-section sized by its diagonal so a full 360° spin stays inside each time slot.
     const side = Math.min(18, slot * 0.84) / Math.SQRT2;
-    const wickWidth = Math.min(slot * 0.36, Math.max(1, side * 0.16));
+    const wickWidth = Math.min(slot * 0.28, Math.max(1, side * 0.12));
+    const showEdges = slot >= 5.5;
 
     const wicks = new THREE.InstancedMesh(
       new THREE.BoxGeometry(),
@@ -135,6 +153,9 @@ export const CandleMeshes = memo(function CandleMeshes({
     const box = new THREE.Object3D();
     const wickColor = new THREE.Color();
 
+    const upTransforms: CandleTransform[] = [];
+    const downTransforms: CandleTransform[] = [];
+
     candles.forEach((candle, index) => {
       const x = xFor(index);
       const high = yFor(candle.high);
@@ -142,7 +163,7 @@ export const CandleMeshes = memo(function CandleMeshes({
       // Leave room behind even a full-height, pitched candle.
       box.position.set(x, height - (high + low) / 2, -80);
       box.rotation.set(0, 0, 0);
-      box.scale.set(wickWidth, Math.max(1, low - high), 1);
+      box.scale.set(wickWidth, Math.max(1, low - high), Math.max(1, wickWidth * 0.72));
       box.updateMatrix();
       wicks.setMatrixAt(index, box.matrix);
       wicks.setColorAt(index, wickColor.set(candle.up ? CHART_UP_WICK : CHART_DOWN_WICK));
@@ -160,35 +181,41 @@ export const CandleMeshes = memo(function CandleMeshes({
 
     const up = new THREE.InstancedMesh(
       shadedCandleBox(true),
-      upMaterial,
+      bodyMat,
       Math.max(1, upTransforms.length),
     );
     const down = new THREE.InstancedMesh(
       shadedCandleBox(false),
-      downMaterial,
+      bodyMat,
       Math.max(1, downTransforms.length),
     );
     up.count = upTransforms.length;
     down.count = downTransforms.length;
 
-    scene.add(wicks, up, down);
+    const edgeGeometry = showEdges ? new THREE.EdgesGeometry(new THREE.BoxGeometry()) : null;
+    const upEdges = edgeGeometry
+      ? upTransforms.map(() => new THREE.LineSegments(edgeGeometry, upEdgeMaterial))
+      : [];
+    const downEdges = edgeGeometry
+      ? downTransforms.map(() => new THREE.LineSegments(edgeGeometry, downEdgeMaterial))
+      : [];
+
+    scene.add(wicks, up, down, ...upEdges, ...downEdges);
 
     const drawAt = (yaw: number) => {
       for (let i = 0; i < upTransforms.length; i++) {
         const item = upTransforms[i];
-        box.position.set(item.x, item.y, 0);
-        box.rotation.set(PITCH, yaw, 0);
-        box.scale.set(side, item.height, side);
-        box.updateMatrix();
+        applyCandleTransform(box, item, yaw, side);
         up.setMatrixAt(i, box.matrix);
+        const edge = upEdges[i];
+        if (edge) applyCandleTransform(edge, item, yaw, side);
       }
       for (let i = 0; i < downTransforms.length; i++) {
         const item = downTransforms[i];
-        box.position.set(item.x, item.y, 0);
-        box.rotation.set(PITCH, yaw, 0);
-        box.scale.set(side, item.height, side);
-        box.updateMatrix();
+        applyCandleTransform(box, item, yaw, side);
         down.setMatrixAt(i, box.matrix);
+        const edge = downEdges[i];
+        if (edge) applyCandleTransform(edge, item, yaw, side);
       }
       up.instanceMatrix.needsUpdate = true;
       down.instanceMatrix.needsUpdate = true;
@@ -234,9 +261,11 @@ export const CandleMeshes = memo(function CandleMeshes({
         mesh.geometry.dispose();
         mesh.dispose();
       }
-      upMaterial.dispose();
-      downMaterial.dispose();
+      edgeGeometry?.dispose();
+      bodyMat.dispose();
       wickMaterial.dispose();
+      upEdgeMaterial.dispose();
+      downEdgeMaterial.dispose();
     };
   }, [candles, layout, width, height]);
 
