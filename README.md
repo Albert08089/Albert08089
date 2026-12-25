@@ -111,7 +111,7 @@ The repository deploys as one Vercel project. [Vercel Services](https://vercel.c
 - `backend` runs [`backend/Dockerfile`](backend/Dockerfile) and listens on `PORT`.
 - [`vercel.json`](vercel.json) sends `/api/*` and `/health` to the Rust service. Every other path goes to Next.js.
 
-The browser keeps calling same-origin `/api/*`, so the deployed site does not need a separate API hostname. Local `next dev` still proxies those requests to `http://127.0.0.1:8080`.
+The browser keeps calling same-origin `/api/*`, so the deployed site does not need a separate API hostname. Local `next dev` still proxies those requests to `http://127.0.0.1:8080`. Next.js image optimization is turned off because this Services deployment does not serve `/_next/image`; the logo is served from `/logo.png`.
 
 1. Import this repository in Vercel, or from the repository root run `vercel`.
 2. Leave the project root at the repository root so Vercel can read `vercel.json`.
