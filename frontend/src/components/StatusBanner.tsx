@@ -1,3 +1,5 @@
+import { formatUpdatedAt } from "@/lib/format";
+
 type StatusBannerProps = {
   source?: string;
   fallbackReason?: string | null;
@@ -19,13 +21,7 @@ export function StatusBanner({ source, fallbackReason, asOf }: StatusBannerProps
           {demo ? "Demo / sample market data" : "Live market data"}
         </p>
         {asOf ? (
-          <p className="text-xs opacity-80">
-            Updated{" "}
-            {new Date(asOf).toLocaleString("en-US", {
-              timeZone: "America/New_York",
-              timeZoneName: "short",
-            })}
-          </p>
+          <p className="text-xs opacity-80">Updated {formatUpdatedAt(asOf)}</p>
         ) : null}
       </div>
       {demo ? (

@@ -1,3 +1,5 @@
+import { formatUpdatedAt } from "@/lib/format";
+
 type PcStatusProps = {
   source?: string;
   fallbackReason?: string | null;
@@ -19,10 +21,7 @@ export function PcStatus({ source, fallbackReason, asOf }: PcStatusProps) {
         {fallbackReason
           ? `Fallback reason: ${fallbackReason}`
           : asOf
-            ? `Updated ${new Date(asOf).toLocaleString("en-US", {
-                timeZone: "America/New_York",
-                timeZoneName: "short",
-              })}`
+            ? `Updated ${formatUpdatedAt(asOf)}`
             : "Quotes, charts, and headlines from the Rust API"}
       </p>
     </div>
