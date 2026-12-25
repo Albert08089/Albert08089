@@ -60,7 +60,7 @@ export function IPhoneHome() {
           />
         ) : null}
 
-        <section className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        <section className="grid grid-cols-3 gap-2">
           {leaders.map((item) => (
             <LeaderChip
               key={item.title}
@@ -207,15 +207,15 @@ function LeaderChip({
       type="button"
       disabled={!stock}
       onClick={() => stock && onSelect(stock.symbol)}
-      className="min-w-[9.5rem] rounded-2xl border border-white/10 bg-[#101624] px-4 py-3 text-left"
+      className="min-w-0 rounded-2xl border border-white/10 bg-[#101624] px-2.5 py-3 text-left"
     >
-      <p className="text-[11px] uppercase tracking-[0.16em] text-slate-400">{title}</p>
+      <p className="truncate text-[10px] uppercase tracking-[0.12em] text-slate-400">{title}</p>
       {loading ? (
         <div className="mt-3 h-10 animate-pulse rounded-xl bg-white/5" />
       ) : stock ? (
         <>
-          <p className="mt-2 text-lg font-semibold text-white">{stock.symbol}</p>
-          <p className={`text-sm ${changeTone(stock.changePercent)}`}>
+          <p className="mt-2 truncate text-base font-semibold text-white">{stock.symbol}</p>
+          <p className={`truncate text-sm ${changeTone(stock.changePercent)}`}>
             {formatPercent(stock.changePercent)}
           </p>
         </>
