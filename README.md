@@ -102,3 +102,29 @@ cd frontend && npm run build && npm start
 ```
 
 Keep `BACKEND_URL` pointed at the deployed Rust API so the Next.js proxy can reach it. Set `FRONTEND_ORIGIN` if browsers will call the Rust API directly.
+
+## Deploy on Vercel
+
+The repository deploys as one Vercel project. [Vercel Services](https://vercel.com/docs/services) builds the Next.js app and the Rust API together. Services and the container runtime are in Beta.
+
+- `frontend` serves the pages.
+- `backend` runs [`backend/Dockerfile`](backend/Dockerfile) and listens on `PORT`.
+- [`vercel.json`](vercel.json) sends `/api/*` and `/health` to the Rust service. Every other path goes to Next.js.
+
+The browser keeps calling same-origin `/api/*`, so the deployed site does not need a separate API hostname. Local `next dev` still proxies those requests to `http://127.0.0.1:8080`. Next.js image optimization is turned off because this Services deployment does not serve `/_next/image`; the logo is served from `/logo.png`.
+
+1. Import this repository in Vercel, or from the repository root run `vercel`.
+2. Leave the project root at the repository root so Vercel can read `vercel.json`.
+3. Set environment variables if you want them. The defaults work without market API keys.
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `MARKET_DATA_MODE` | no | `auto` | `auto`, `live`, or `demo` |
+| `FINNHUB_API_KEY` | no | unset | Optional extra company news |
+| `ALPHAVANTAGE_API_KEY` | no | unset | Optional quote fallback if Yahoo Finance fails |
+| `QUOTE_CACHE_SECS` | no | `30` | Quote cache TTL |
+| `CHART_CACHE_SECS` | no | `60` | Chart cache TTL |
+| `NEWS_CACHE_SECS` | no | `300` | News cache TTL |
+| `FRONTEND_ORIGIN` | no | localhost origins | Set to `*` only if a browser calls the Rust API from another origin |
+
+Quote, chart, and news caches live in the API process. A new instance refetches public market data.
