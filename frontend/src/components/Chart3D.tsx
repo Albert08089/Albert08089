@@ -386,7 +386,7 @@ export function Chart3D({ points, positive }: Chart3DProps) {
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-      <div className="relative h-96 min-w-0 flex-1 overflow-hidden rounded-2xl bg-[#070b14]">
+      <div className="relative h-96 min-h-96 w-full min-w-0 shrink-0 overflow-hidden rounded-2xl bg-[#070b14] sm:flex-1">
         <div ref={hostRef} className="h-full w-full cursor-crosshair" />
         <div
           ref={scrubRef}
