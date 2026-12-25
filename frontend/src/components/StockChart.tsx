@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -10,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { Chart3D } from "@/components/Chart3D";
 import { formatPrice, formatTime } from "@/lib/format";
 import type { ChartPoint, ChartRange } from "@/lib/types";
 
@@ -32,6 +34,7 @@ export function StockChart({
   loading,
   error,
 }: StockChartProps) {
+  const [view, setView] = useState<"3d" | "2d">("3d");
   const color = positive ? "#34d399" : "#fb7185";
   const data = points.map((point) => ({
     ...point,
@@ -45,32 +48,64 @@ export function StockChart({
           <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Price chart</p>
           <h2 className="text-lg font-semibold text-white">Intraday and historical trend</h2>
         </div>
-        <div className="flex rounded-full border border-white/10 bg-black/20 p-1">
-          {RANGES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => onRangeChange(value)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                range === value
-                  ? "bg-cyan-400 text-slate-950"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              {value.toUpperCase()}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-full border border-white/10 bg-black/20 p-1">
+            {(["3d", "2d"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setView(value)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  view === value
+                    ? "bg-white text-slate-950"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                {value.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <div className="flex rounded-full border border-white/10 bg-black/20 p-1">
+            {RANGES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => onRangeChange(value)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  range === value
+                    ? "bg-cyan-400 text-slate-950"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                {value.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {error ? (
         <EmptyChart message={error} />
-      ) : loading ? (
+      ) : data.length === 0 && loading ? (
         <EmptyChart message="Loading chart…" />
       ) : data.length === 0 ? (
         <EmptyChart message="No chart points are available for this range." />
+      ) : view === "3d" ? (
+        <div className="relative">
+          <Chart3D points={points} positive={positive} />
+          {loading ? (
+            <p className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+              Updating chart…
+            </p>
+          ) : null}
+        </div>
       ) : (
-        <div className="h-80 w-full">
+        <div className="relative h-96 w-full">
+          {loading ? (
+            <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+              Updating chart…
+            </p>
+          ) : null}
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <defs>
@@ -110,6 +145,9 @@ export function StockChart({
                 stroke={color}
                 fill="url(#priceFill)"
                 strokeWidth={2}
+                isAnimationActive
+                animationDuration={700}
+                animationEasing="ease-out"
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -121,7 +159,7 @@ export function StockChart({
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex h-80 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
+    <div className="flex h-96 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
       {message}
     </div>
   );

@@ -8,6 +8,7 @@ import { NewsFeed } from "@/components/NewsFeed";
 import { StockSearch } from "@/components/StockSearch";
 import { Sparkline } from "@/components/Sparkline";
 import { StatusBanner } from "@/components/StatusBanner";
+import { FloatingTickers } from "@/components/FloatingTickers";
 import { StockChart } from "@/components/StockChart";
 import { fetchChart, fetchMarketNews, fetchStocks } from "@/lib/api";
 import {
@@ -183,6 +184,10 @@ export function Dashboard() {
             fallbackReason={stocks.fallbackReason}
             asOf={stocks.asOf}
           />
+        ) : null}
+
+        {stocks?.stocks.length ? (
+          <FloatingTickers stocks={stocks.stocks} onSelect={setSelected} />
         ) : null}
 
         <section className="grid gap-4 md:grid-cols-3">
