@@ -1,26 +1,6 @@
 "use client";
 
-import { TIP_PAYMENT_LINK_URL } from "@/lib/tip";
-
-const POPUP_WIDTH = 480;
-const POPUP_HEIGHT = 760;
-
-function openDonationWindow() {
-  const left = Math.max(0, window.screenX + (window.outerWidth - POPUP_WIDTH) / 2);
-  const top = Math.max(0, window.screenY + (window.outerHeight - POPUP_HEIGHT) / 2);
-  const popup = window.open(
-    TIP_PAYMENT_LINK_URL,
-    "modern-trades-donations",
-    `popup=yes,width=${POPUP_WIDTH},height=${POPUP_HEIGHT},left=${Math.round(left)},top=${Math.round(top)}`,
-  );
-
-  if (popup) {
-    popup.focus();
-    return;
-  }
-
-  window.location.assign(TIP_PAYMENT_LINK_URL);
-}
+import { openDonationWindow } from "@/lib/tip";
 
 export function TipButton() {
   return (

@@ -57,6 +57,8 @@ The UI picks an iPhone, iPad, or PC view from the device class. Phone-sized scre
 
 A small **Donations 🙏** button sits in the bottom-right corner of every view. It opens a Stripe payment window. These are donations to build a better app. The visitor chooses the amount.
 
+A donation alert can also ask for a donation and explain that the donations are to build a better app. The browser stores the last time the alert was shown and does not show it again until three days have passed. Reloads, new tabs, and other pages share that stored time.
+
 The browser calls `/api/*` on the Next.js origin. Next.js proxies those requests to the Rust API, so the UI keeps working when the page is opened from another host or a forwarded URL. The Rust routes are also available directly on port 8080.
 
 ## Environment variables
