@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 
 import { DeviceProvider } from "@/components/DeviceProvider";
+import { DonationAlert } from "@/components/DonationAlert";
 import { TipButton } from "@/components/TipButton";
 import { resolveDeviceClass } from "@/lib/device";
 import "./globals.css";
@@ -46,6 +47,7 @@ export default async function RootLayout({
         <DeviceProvider initialDevice={initialDevice}>
           {children}
           <TipButton />
+          <DonationAlert />
         </DeviceProvider>
       </body>
     </html>
