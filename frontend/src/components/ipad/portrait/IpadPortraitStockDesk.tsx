@@ -39,9 +39,10 @@ export function IpadPortraitStockDesk({
 
   return (
     <div
-      className="min-h-screen bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
+      className="relative min-h-screen bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
       data-ipad-view="portrait-desk"
     >
+      <div className="ipad-glow pointer-events-none absolute inset-x-0 top-0 h-56" />
       <IpadDeskHeader symbol={symbol} deskPathPrefix={deskPathPrefix} />
       <main className="mx-auto flex max-w-4xl flex-col gap-4 px-5 py-5">
         {error ? (

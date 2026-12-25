@@ -1,0 +1,53 @@
+/* iPad-only brand accents. Keep the dark linear desk; teal and navy come from the Modern Trades mark. */
+[data-ipad-view] {
+  --ipad-navy: #0b2c66;
+  --ipad-teal: #14b3b0;
+  --ipad-steel: #9eb6d4;
+}
+
+[data-ipad-view] .ipad-header {
+  border-bottom-color: rgb(20 179 176 / 0.28);
+  background: linear-gradient(90deg, rgb(11 44 102 / 0.32), transparent 46%);
+}
+
+[data-ipad-view] .ipad-ticker {
+  border-top-color: rgb(20 179 176 / 0.16);
+}
+
+[data-ipad-view] .ipad-card {
+  border-color: rgb(158 182 212 / 0.16);
+  background:
+    linear-gradient(180deg, rgb(11 44 102 / 0.22), transparent 48%),
+    #101624;
+}
+
+[data-ipad-view] .ipad-card-hover:hover {
+  border-color: rgb(20 179 176 / 0.45);
+}
+
+[data-ipad-view] .ipad-selected {
+  border-color: rgb(20 179 176 / 0.5);
+  background: rgb(20 179 176 / 0.1);
+}
+
+[data-ipad-view] .ipad-accent-btn {
+  border-color: rgb(20 179 176 / 0.38);
+  color: #9aeeea;
+}
+
+[data-ipad-view] .ipad-accent-btn:hover {
+  background: rgb(20 179 176 / 0.1);
+}
+
+[data-ipad-view] .ipad-sort-active {
+  background: #14b3b0;
+  color: #041016;
+}
+
+[data-ipad-view] .ipad-input:focus {
+  --tw-ring-color: rgb(20 179 176 / 0.45);
+}
+
+[data-ipad-view] .ipad-glow {
+  background: radial-gradient(circle at top, rgb(20 179 176 / 0.16), transparent 55%);
+}

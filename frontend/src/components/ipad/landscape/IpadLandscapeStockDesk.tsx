@@ -39,9 +39,10 @@ export function IpadLandscapeStockDesk({
 
   return (
     <div
-      className="flex h-screen flex-col overflow-hidden bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
+      className="relative flex h-screen flex-col overflow-hidden bg-[#070b14] pb-[env(safe-area-inset-bottom)] text-slate-100"
       data-ipad-view="landscape-desk"
     >
+      <div className="ipad-glow pointer-events-none absolute inset-x-0 top-0 h-56" />
       <IpadDeskHeader symbol={symbol} deskPathPrefix={deskPathPrefix} />
       <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)] gap-4 px-4 py-4">
         <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
