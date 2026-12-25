@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 
-import { Brand } from "@/components/Brand";
 import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { Sparkline } from "@/components/Sparkline";
+import { IPhoneBrand } from "@/components/iphone/IPhoneBrand";
 import { IPhoneChart } from "@/components/iphone/IPhoneChart";
 import { IPhoneSearch } from "@/components/iphone/IPhoneSearch";
 import { IPhoneStatus } from "@/components/iphone/IPhoneStatus";
@@ -38,9 +38,9 @@ export function IPhoneHome() {
 
   return (
     <div className="min-h-dvh bg-[#070b14] text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#070b14]/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-[#14a3a1]/25 bg-[#070b14]/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <Brand compact />
+          <IPhoneBrand />
         </div>
         <IPhoneSearch />
         {market.stocks?.stocks.length ? <IPhoneTickerTape stocks={market.stocks.stocks} /> : null}
@@ -76,8 +76,8 @@ export function IPhoneHome() {
           ))}
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-[#101624] p-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Selected name</p>
+        <section className="rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-4">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">Selected name</p>
           {market.selectedStock ? (
             <>
               <div className="mt-1 flex items-baseline justify-between gap-3">
@@ -95,7 +95,7 @@ export function IPhoneHome() {
               </p>
               <Link
                 href={`/stocks/${market.selectedStock.symbol}`}
-                className="mt-4 flex h-11 items-center justify-center rounded-2xl border border-cyan-300/30 text-sm text-cyan-200"
+                className="mt-4 flex h-11 items-center justify-center rounded-2xl border border-[#14a3a1]/40 text-sm text-[#7ad4d2]"
               >
                 Open {market.selectedStock.symbol}
               </Link>
@@ -113,16 +113,16 @@ export function IPhoneHome() {
           error={market.chartError}
         />
 
-        <section className="rounded-3xl border border-white/10 bg-[#101624] p-4">
+        <section className="rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-4">
           <div className="mb-3">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Universe</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">Universe</p>
             <h2 className="text-base font-semibold">AI and tech stocks</h2>
           </div>
           <input
             value={market.query}
             onChange={(event) => market.setQuery(event.target.value)}
             placeholder="Filter by ticker, name, or sector"
-            className="mb-3 h-11 w-full rounded-2xl border border-white/10 bg-black/20 px-4 text-base outline-none ring-cyan-300/40 placeholder:text-slate-500 focus:ring"
+            className="mb-3 h-11 w-full rounded-2xl border border-white/10 bg-black/20 px-4 text-base outline-none ring-[#14a3a1]/40 placeholder:text-slate-500 focus:ring"
           />
           <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
             {SORTS.map((item) => (
@@ -131,7 +131,7 @@ export function IPhoneHome() {
                 type="button"
                 onClick={() => market.setSort(item.id)}
                 className={`min-h-9 shrink-0 rounded-full px-3 text-xs ${
-                  market.sort === item.id ? "bg-white text-slate-950" : "bg-white/5 text-slate-300"
+                  market.sort === item.id ? "bg-[#14a3a1] text-slate-950" : "bg-white/5 text-slate-300"
                 }`}
               >
                 {item.label}
@@ -157,7 +157,7 @@ export function IPhoneHome() {
                     type="button"
                     onClick={() => market.setSelected(stock.symbol)}
                     className={`flex min-h-16 w-full items-center gap-3 py-3 text-left ${
-                      stock.symbol === market.selected ? "bg-cyan-400/5" : ""
+                      stock.symbol === market.selected ? "bg-[#14a3a1]/10" : ""
                     }`}
                   >
                     <span className="min-w-0 flex-1">
@@ -185,8 +185,8 @@ export function IPhoneHome() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-[#101624] p-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">News</p>
+        <section className="rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-4">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">News</p>
           <h2 className="mb-3 text-base font-semibold">Headlines for today’s leaders</h2>
           <NewsFeed items={market.news} loading={market.newsLoading} error={market.newsError} />
         </section>
@@ -211,7 +211,7 @@ function LeaderChip({
       type="button"
       disabled={!stock}
       onClick={() => stock && onSelect(stock.symbol)}
-      className="min-w-0 rounded-2xl border border-white/10 bg-[#101624] px-2.5 py-3 text-left"
+      className="min-w-0 rounded-2xl border border-[#052d63]/80 bg-[#101624] px-2.5 py-3 text-left"
     >
       <p className="truncate text-[10px] uppercase tracking-[0.12em] text-slate-400">{title}</p>
       {loading ? (

@@ -13,7 +13,7 @@ export function IPhoneStatus({ source, fallbackReason, asOf }: IPhoneStatusProps
       className={`rounded-2xl border px-3 py-2 text-xs ${
         demo
           ? "border-amber-300/30 bg-amber-400/10 text-amber-100"
-          : "border-emerald-300/20 bg-emerald-400/10 text-emerald-100"
+          : "border-[#14a3a1]/25 bg-[#14a3a1]/10 text-[#d7f6f5]"
       }`}
     >
       <div className="flex items-center justify-between gap-2">

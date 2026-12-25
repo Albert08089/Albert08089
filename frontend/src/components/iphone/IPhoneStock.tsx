@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
+import { IPhoneBrand } from "@/components/iphone/IPhoneBrand";
 import { IPhoneChart } from "@/components/iphone/IPhoneChart";
 import { IPhoneSearch } from "@/components/iphone/IPhoneSearch";
 import { IPhoneStatus } from "@/components/iphone/IPhoneStatus";
@@ -22,13 +23,13 @@ export function IPhoneStock({ symbol }: { symbol: string }) {
 
   return (
     <div className="min-h-dvh bg-[#070b14] text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#070b14]/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-[#14a3a1]/25 bg-[#070b14]/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <Link href="/" className="flex h-11 items-center text-sm text-cyan-200">
+          <Link href="/" className="flex h-11 items-center text-sm text-[#7ad4d2]">
             ← Market
           </Link>
-          <h1 className="text-base font-semibold">{symbol}</h1>
-          <span className="w-16" />
+          <IPhoneBrand compact />
+          <h1 className="min-w-16 text-right text-base font-semibold">{symbol}</h1>
         </div>
         <IPhoneSearch />
       </header>
@@ -48,7 +49,7 @@ export function IPhoneStock({ symbol }: { symbol: string }) {
         {page.loading ? (
           <LoadPlaceholder className="h-28 rounded-3xl" />
         ) : page.stock ? (
-          <section className="load-reveal rounded-3xl border border-white/10 bg-[#101624] p-4">
+          <section className="load-reveal rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-4">
             <p className="text-sm text-slate-400">{page.stock.sector}</p>
             <h2 className="text-2xl font-semibold">{page.stock.name}</h2>
             <div className="mt-3 flex items-baseline justify-between gap-3">
@@ -87,8 +88,8 @@ export function IPhoneStock({ symbol }: { symbol: string }) {
           error={page.chartError}
         />
 
-        <section className="rounded-3xl border border-white/10 bg-[#101624] p-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">News</p>
+        <section className="rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-4">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">News</p>
           <h2 className="mb-3 text-base font-semibold">Stories about {symbol}</h2>
           <NewsFeed
             items={page.news}
@@ -104,7 +105,7 @@ export function IPhoneStock({ symbol }: { symbol: string }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-black/20 p-3">
+    <div className="rounded-2xl border border-[#052d63]/70 bg-black/20 p-3">
       <dt className="text-[11px] uppercase tracking-wide text-slate-500">{label}</dt>
       <dd className="mt-1 text-sm text-white">{value}</dd>
     </div>

@@ -21,6 +21,12 @@ body {
   color: var(--foreground);
 }
 
+html[data-device="iphone"] {
+  --iphone-navy: #052d63;
+  --iphone-teal: #14a3a1;
+  --iphone-teal-bright: #7ad4d2;
+}
+
 html[data-device="iphone"] body {
   padding-bottom: env(safe-area-inset-bottom);
 }

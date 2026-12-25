@@ -27,10 +27,10 @@ export function IPhoneChart({
   const [view, setView] = useState<"2d" | "3d">("2d");
 
   return (
-    <section className="rounded-3xl border border-white/10 bg-[#101624] p-3">
+    <section className="rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-3">
       <div className="mb-3 flex items-end justify-between gap-3 px-1">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Price chart</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">Price chart</p>
           <h2 className="text-base font-semibold text-white">Candlesticks</h2>
         </div>
         <div className="flex rounded-full border border-white/10 bg-black/20 p-1">
@@ -56,7 +56,7 @@ export function IPhoneChart({
             type="button"
             onClick={() => onRangeChange(value)}
             className={`min-h-9 shrink-0 rounded-full px-3 text-xs font-medium ${
-              range === value ? "bg-cyan-400 text-slate-950" : "bg-white/5 text-slate-300"
+              range === value ? "bg-[#14a3a1] text-slate-950" : "bg-white/5 text-slate-300"
             }`}
           >
             {value.toUpperCase()}
