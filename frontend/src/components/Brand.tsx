@@ -14,25 +14,22 @@ export function Brand({ href = "/", compact = false }: BrandProps) {
   const width = Math.round((LOCKUP_WIDTH / LOCKUP_HEIGHT) * height);
 
   const content = (
-    <>
-      <Image
-        src="/logo.png"
-        alt="Modern Trades"
-        width={width}
-        height={height}
-        className={compact ? "h-8 w-auto" : "h-10 w-auto sm:h-11"}
-        priority
-      />
-      <span className="text-xs text-cyan-200/90">Information is power.</span>
-    </>
+    <Image
+      src="/logo.png"
+      alt="Modern Trades"
+      width={width}
+      height={height}
+      className={compact ? "h-8 w-auto" : "h-10 w-auto sm:h-11"}
+      priority
+    />
   );
 
   if (!href) {
-    return <div className="flex min-w-0 items-center gap-3">{content}</div>;
+    return <div className="flex min-w-0 items-center">{content}</div>;
   }
 
   return (
-    <Link href={href} className="flex min-w-0 items-center gap-3 hover:opacity-90">
+    <Link href={href} className="flex min-w-0 items-center hover:opacity-90">
       {content}
     </Link>
   );
