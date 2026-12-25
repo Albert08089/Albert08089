@@ -20,9 +20,10 @@ export function PcStockDesk({ symbol }: { symbol: string }) {
 
   return (
     <div className="flex h-screen min-w-[1280px] flex-col overflow-hidden bg-[#070b14] text-slate-100">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(30,184,180,0.16),_transparent_55%)]" />
       <PcHeader title={`${symbol} desk`} backHref="/" />
 
-      <main className="flex min-h-0 flex-1 flex-col gap-3 px-6 py-3">
+      <main className="relative flex min-h-0 flex-1 flex-col gap-3 px-6 py-3">
         {page.error ? (
           <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4">
             <p className="font-medium text-rose-100">Ticker unavailable</p>
@@ -37,7 +38,7 @@ export function PcStockDesk({ symbol }: { symbol: string }) {
             {page.loading ? (
               <LoadPlaceholder className="h-28 rounded-2xl" />
             ) : page.stock ? (
-              <section className="load-reveal shrink-0 rounded-2xl border border-white/10 bg-[#101624] p-5">
+              <section className="load-reveal shrink-0 rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524] p-5">
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <p className="text-sm text-slate-400">{page.stock.sector}</p>
@@ -75,8 +76,8 @@ export function PcStockDesk({ symbol }: { symbol: string }) {
             />
           </div>
 
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101624] p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">News</p>
+          <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524] p-4">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#7aa0c4]">News</p>
             <h2 className="mb-3 shrink-0 text-lg font-semibold">Stories about {symbol}</h2>
             <div className="min-h-0 flex-1 overflow-y-auto pr-1">
               <NewsFeed

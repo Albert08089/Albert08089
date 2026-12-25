@@ -35,15 +35,15 @@ export function PcWatchlist({
   onSelect,
 }: PcWatchlistProps) {
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101624]">
-      <div className="border-b border-white/10 p-4">
-        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Watchlist</p>
+    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-[#1eb8b4]/20 bg-[#0d1524]">
+      <div className="border-b border-[#1eb8b4]/15 p-4">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#7aa0c4]">Watchlist</p>
         <h2 className="mt-1 text-base font-semibold">AI and tech universe</h2>
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Filter ticker, name, sector"
-          className="mt-3 w-full rounded-full border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none ring-cyan-300/40 placeholder:text-slate-500 focus:ring"
+          className="mt-3 w-full rounded-full border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none ring-[#1eb8b4]/40 placeholder:text-slate-500 focus:ring"
         />
         <div className="mt-3 flex flex-nowrap gap-1.5 overflow-x-auto">
           {SORTS.map((item) => (
@@ -74,7 +74,7 @@ export function PcWatchlist({
           <p className="p-6 text-center text-sm text-slate-400">No stocks match that filter.</p>
         ) : (
           <table className="load-reveal w-full text-left text-sm">
-            <thead className="sticky top-0 bg-[#101624] text-[11px] uppercase tracking-wide text-slate-500">
+            <thead className="sticky top-0 bg-[#0d1524] text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-medium">Symbol</th>
                 <th className="px-2 py-2 font-medium">Last</th>
@@ -86,7 +86,7 @@ export function PcWatchlist({
                 <tr
                   key={stock.symbol}
                   className={`cursor-pointer border-t border-white/5 hover:bg-white/[0.03] ${
-                    stock.symbol === selected ? "bg-cyan-400/5" : ""
+                    stock.symbol === selected ? "bg-[#1eb8b4]/10" : ""
                   }`}
                   onClick={() => onSelect(stock.symbol)}
                 >
