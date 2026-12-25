@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 
 import { DeviceProvider } from "@/components/DeviceProvider";
+import { TipButton } from "@/components/TipButton";
 import { resolveDeviceClass } from "@/lib/device";
 import "./globals.css";
 
@@ -42,7 +43,10 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <DeviceProvider initialDevice={initialDevice}>{children}</DeviceProvider>
+        <DeviceProvider initialDevice={initialDevice}>
+          {children}
+          <TipButton />
+        </DeviceProvider>
       </body>
     </html>
   );
