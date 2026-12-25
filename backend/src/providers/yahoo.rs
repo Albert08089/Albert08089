@@ -254,9 +254,9 @@ pub async fn fetch_chart(client: &Client, symbol: &str, range: &str) -> AppResul
         };
         points.push(ChartPoint {
             time: *time,
-            open: opens.get(index).copied().flatten(),
-            high: highs.get(index).copied().flatten(),
-            low: lows.get(index).copied().flatten(),
+            open: finite_price(opens.get(index).copied().flatten()),
+            high: finite_price(highs.get(index).copied().flatten()),
+            low: finite_price(lows.get(index).copied().flatten()),
             close,
             volume: volumes.get(index).copied().flatten(),
         });
@@ -391,6 +391,10 @@ fn quote_from_meta(symbol: &str, meta: &YahooMeta, sparkline: Vec<f64>) -> Optio
             .or(meta.exchange_name.clone()),
         sparkline,
     })
+}
+
+fn finite_price(value: Option<f64>) -> Option<f64> {
+    value.filter(|price| price.is_finite())
 }
 
 async fn get_json<T: for<'de> Deserialize<'de>>(client: &Client, url: &str) -> AppResult<T> {

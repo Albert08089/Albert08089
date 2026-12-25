@@ -1,36 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
+import { ChartLegend } from "@/components/ChartLegend";
+import { candleRange, toCandles, type Candle } from "@/lib/candles";
 import { formatPrice, formatTime } from "@/lib/format";
 import type { ChartPoint } from "@/lib/types";
 
 type Chart3DProps = {
   points: ChartPoint[];
-  positive: boolean;
 };
 
 const SCENE_YAW = 0.38;
 const SCENE_PITCH = 0.16;
 const REVEAL_MS = 900;
+const UP = "#34d399";
+const DOWN = "#fb7185";
 
-export function Chart3D({ points, positive }: Chart3DProps) {
+export function Chart3D({ points }: Chart3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const scrubRef = useRef<HTMLDivElement>(null);
-  const pointsRef = useRef(points);
+  const candles = useMemo(() => toCandles(points), [points]);
+  const candlesRef = useRef(candles);
   const [failed, setFailed] = useState(false);
-  pointsRef.current = points;
+  candlesRef.current = candles;
+  const { high, low } = candleRange(candles);
 
   const sceneRef = useRef<{
-    renderer: THREE.WebGLRenderer;
-    camera: THREE.PerspectiveCamera;
-    group: THREE.Group;
-    series: THREE.Group;
-    reduceMotion: boolean;
-    revealStarted: number;
-    scrubIndex: number | null;
-    applySeries: (next: ChartPoint[], nextPositive: boolean) => void;
+    applySeries: (next: Candle[]) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -60,8 +58,8 @@ export function Chart3D({ points, positive }: Chart3DProps) {
     renderer.domElement.style.touchAction = "pan-y";
     renderer.domElement.setAttribute("aria-hidden", "true");
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const key = new THREE.DirectionalLight(0xffffff, 1.1);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const key = new THREE.DirectionalLight(0xffffff, 1.05);
     key.position.set(4, 8, 6);
     scene.add(key);
 
@@ -78,50 +76,32 @@ export function Chart3D({ points, positive }: Chart3DProps) {
     group.add(series);
 
     const projected = new THREE.Vector3();
-
     let frame = 0;
     let vectors: THREE.Vector3[] = [];
-    let markers: THREE.Mesh[] = [];
-    let markerGeometry: THREE.OctahedronGeometry | null = null;
-    let tube: THREE.Mesh | null = null;
-    let fill: THREE.Mesh | null = null;
-    let rim: THREE.PointLight | null = null;
+    let bodies: THREE.Mesh[] = [];
+    let wicks: THREE.Mesh[] = [];
+    let bodyGeometry: THREE.BoxGeometry | null = null;
+    let wickGeometry: THREE.BoxGeometry | null = null;
     let scrubMarker: THREE.Mesh | null = null;
     let guide: THREE.Line | null = null;
-    const started = performance.now();
-
-    const state = {
-      renderer,
-      camera,
-      group,
-      series,
-      reduceMotion,
-      revealStarted: performance.now(),
-      scrubIndex: null as number | null,
-      applySeries: (_next: ChartPoint[], _nextPositive: boolean) => {},
-    };
-    sceneRef.current = state;
+    let scrubIndex: number | null = null;
+    let revealStarted = performance.now();
 
     const clearSeries = () => {
-      markers.forEach((marker) => {
-        series.remove(marker);
-        (marker.material as THREE.Material).dispose();
+      bodies.forEach((mesh) => {
+        series.remove(mesh);
+        (mesh.material as THREE.Material).dispose();
       });
-      markerGeometry?.dispose();
-      markerGeometry = null;
-      markers = [];
-      if (tube) {
-        tube.geometry.dispose();
-        (tube.material as THREE.Material).dispose();
-        series.remove(tube);
-        tube = null;
-      }
-      if (fill) {
-        fill.geometry.dispose();
-        (fill.material as THREE.Material).dispose();
-        series.remove(fill);
-        fill = null;
-      }
+      wicks.forEach((mesh) => {
+        series.remove(mesh);
+        (mesh.material as THREE.Material).dispose();
+      });
+      bodyGeometry?.dispose();
+      wickGeometry?.dispose();
+      bodyGeometry = null;
+      wickGeometry = null;
+      bodies = [];
+      wicks = [];
       if (scrubMarker) {
         scrubMarker.geometry.dispose();
         (scrubMarker.material as THREE.Material).dispose();
@@ -134,89 +114,75 @@ export function Chart3D({ points, positive }: Chart3DProps) {
         series.remove(guide);
         guide = null;
       }
-      if (rim) {
-        scene.remove(rim);
-        rim.dispose();
-        rim = null;
-      }
     };
 
-    state.applySeries = (next, nextPositive) => {
+    const applySeries = (next: Candle[]) => {
       clearSeries();
       vectors = [];
-      state.scrubIndex = null;
+      scrubIndex = null;
       hideScrub(scrubRef.current);
       if (next.length < 2) return;
 
-      const color = new THREE.Color(nextPositive ? "#34d399" : "#fb7185");
-      rim = new THREE.PointLight(color, 18, 24);
-      rim.position.set(-3, 2, 4);
-      scene.add(rim);
-
-      const closes = next.map((point) => point.close);
-      const min = Math.min(...closes);
-      const max = Math.max(...closes);
-      const span = max - min || 1;
+      const { high: seriesHigh, low: seriesLow } = candleRange(next);
+      const span = seriesHigh - seriesLow || 1;
       const width = 6.1;
-      const height = 2.35;
-      vectors = next.map((point, index) => {
-        const x = (index / (next.length - 1) - 0.5) * width;
-        const y = ((point.close - min) / span) * height - height / 2;
-        return new THREE.Vector3(x, y, 0);
-      });
+      const chartHeight = 2.35;
+      const slot = width / next.length;
+      const bodyWidth = THREE.MathUtils.clamp(slot * 0.62, 0.028, 0.16);
+      const wickWidth = Math.max(0.012, bodyWidth * 0.16);
+      const yFor = (price: number) => ((price - seriesLow) / span) * chartHeight - chartHeight / 2;
 
-      const curve = new THREE.CatmullRomCurve3(vectors);
-      const tubularSegments = Math.min(240, Math.max(32, next.length * 2));
-      tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, tubularSegments, 0.055, 10, false),
-        new THREE.MeshStandardMaterial({
-          color,
-          emissive: color,
-          emissiveIntensity: 0.45,
-          roughness: 0.35,
-          metalness: 0.2,
-        }),
-      );
-      series.add(tube);
+      bodyGeometry = new THREE.BoxGeometry(1, 1, 1);
+      wickGeometry = new THREE.BoxGeometry(1, 1, 1);
 
-      const fillShape = new THREE.Shape();
-      fillShape.moveTo(vectors[0].x, -height / 2 - 0.15);
-      vectors.forEach((vector) => fillShape.lineTo(vector.x, vector.y));
-      fillShape.lineTo(vectors[vectors.length - 1].x, -height / 2 - 0.15);
-      fillShape.closePath();
-      fill = new THREE.Mesh(
-        new THREE.ShapeGeometry(fillShape),
-        new THREE.MeshBasicMaterial({
-          color,
-          transparent: true,
-          opacity: 0,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        }),
-      );
-      fill.position.z = -0.02;
-      series.add(fill);
+      next.forEach((candle, index) => {
+        const x = (index + 0.5) * slot - width / 2;
+        const color = new THREE.Color(candle.up ? UP : DOWN);
+        const openY = yFor(candle.open);
+        const closeY = yFor(candle.close);
+        const highY = yFor(candle.high);
+        const lowY = yFor(candle.low);
+        const bodyHeight = Math.max(0.028, Math.abs(closeY - openY));
+        const body = new THREE.Mesh(
+          bodyGeometry!,
+          new THREE.MeshStandardMaterial({
+            color,
+            emissive: color,
+            emissiveIntensity: 0.28,
+            roughness: 0.38,
+            metalness: 0.12,
+          }),
+        );
+        body.position.set(x, (openY + closeY) / 2, 0);
+        body.scale.set(bodyWidth, reduceMotion ? bodyHeight : 0.01, bodyWidth * 0.72);
+        body.userData.bodyHeight = bodyHeight;
+        body.userData.index = index;
+        series.add(body);
+        bodies.push(body);
 
-      markerGeometry = new THREE.OctahedronGeometry(0.12, 0);
-      markers = markerIndexes(next.length, closes, min, max).map((index, markerIndex) => {
-        const material = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          emissive: color,
-          emissiveIntensity: 0.85,
-          roughness: 0.3,
-          metalness: 0.15,
-        });
-        const mesh = new THREE.Mesh(markerGeometry!, material);
-        mesh.position.copy(vectors[index]);
-        mesh.userData.index = index;
-        mesh.scale.setScalar(reduceMotion ? 1 : 0.01);
-        mesh.rotation.set(markerIndex * 0.4, markerIndex * 0.55, 0);
-        series.add(mesh);
-        return mesh;
+        const wickHeight = Math.max(0.02, highY - lowY);
+        const wick = new THREE.Mesh(
+          wickGeometry!,
+          new THREE.MeshStandardMaterial({
+            color,
+            emissive: color,
+            emissiveIntensity: 0.18,
+            roughness: 0.45,
+            metalness: 0.08,
+          }),
+        );
+        wick.position.set(x, (highY + lowY) / 2, 0);
+        wick.scale.set(wickWidth, reduceMotion ? wickHeight : 0.01, wickWidth);
+        wick.userData.wickHeight = wickHeight;
+        wick.userData.index = index;
+        series.add(wick);
+        wicks.push(wick);
+
+        vectors.push(new THREE.Vector3(x, closeY, 0));
       });
 
       scrubMarker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.09, 16, 16),
+        new THREE.SphereGeometry(0.07, 16, 16),
         new THREE.MeshStandardMaterial({
           color: 0xffffff,
           emissive: new THREE.Color("#67e8f9"),
@@ -227,8 +193,8 @@ export function Chart3D({ points, positive }: Chart3DProps) {
       series.add(scrubMarker);
 
       const guideGeometry = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, -height / 2 - 0.15, 0.04),
-        new THREE.Vector3(0, height / 2, 0.04),
+        new THREE.Vector3(0, -chartHeight / 2 - 0.15, 0.04),
+        new THREE.Vector3(0, chartHeight / 2 + 0.08, 0.04),
       ]);
       guide = new THREE.Line(
         guideGeometry,
@@ -237,12 +203,10 @@ export function Chart3D({ points, positive }: Chart3DProps) {
       guide.visible = false;
       series.add(guide);
 
-      state.revealStarted = performance.now();
-      if (reduceMotion && tube) {
-        tube.geometry.setDrawRange(0, Infinity);
-        (fill.material as THREE.MeshBasicMaterial).opacity = 0.16;
-      }
+      revealStarted = performance.now();
     };
+
+    sceneRef.current = { applySeries };
 
     const resize = () => {
       const widthPx = host.clientWidth || 1;
@@ -278,14 +242,14 @@ export function Chart3D({ points, positive }: Chart3DProps) {
           best = index;
         }
       });
-      state.scrubIndex = best;
-      const point = pointsRef.current[best];
-      if (!point) return;
+      scrubIndex = best;
+      const candle = candlesRef.current[best];
+      if (!candle) return;
       scrubMarker.visible = true;
       scrubMarker.position.copy(vectors[best]);
       guide.visible = true;
       guide.position.x = vectors[best].x;
-      placeScrub(scrubRef.current, vectors[best], group, projected, camera, host, point);
+      placeScrub(scrubRef.current, vectors[best], group, projected, camera, host, candle);
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -301,7 +265,7 @@ export function Chart3D({ points, positive }: Chart3DProps) {
       }
     };
     const onPointerLeave = () => {
-      state.scrubIndex = null;
+      scrubIndex = null;
       if (scrubMarker) scrubMarker.visible = false;
       if (guide) guide.visible = false;
       hideScrub(scrubRef.current);
@@ -314,37 +278,29 @@ export function Chart3D({ points, positive }: Chart3DProps) {
 
     const render = (now: number) => {
       frame = window.requestAnimationFrame(render);
-      const elapsed = (now - started) / 1000;
-      const reveal = reduceMotion ? 1 : Math.min(1, (now - state.revealStarted) / REVEAL_MS);
+      const reveal = reduceMotion ? 1 : Math.min(1, (now - revealStarted) / REVEAL_MS);
       const eased = 1 - (1 - reveal) ** 3;
-      if (tube) {
-        const indexCount = tube.geometry.index?.count ?? 0;
-        tube.geometry.setDrawRange(0, Math.max(6, Math.floor(eased * indexCount)));
-      }
-      if (fill) {
-        (fill.material as THREE.MeshBasicMaterial).opacity = 0.16 * eased;
-        fill.visible = eased > 0.15;
-      }
-      markers.forEach((marker, index) => {
-        const pointIndex = Number(marker.userData.index ?? 0);
-        const appear = vectors.length > 1 ? pointIndex / (vectors.length - 1) : 1;
+      bodies.forEach((body, index) => {
+        const appear = bodies.length > 1 ? index / (bodies.length - 1) : 1;
         const shown = eased >= appear - 0.02;
-        marker.scale.setScalar(shown ? 1 : 0.01);
-        if (!reduceMotion && shown) {
-          marker.rotation.y = elapsed * (1.4 + index * 0.12);
-          marker.rotation.x = elapsed * (0.9 + index * 0.08);
+        const bodyHeight = Number(body.userData.bodyHeight ?? 0.028);
+        body.scale.y = shown ? bodyHeight : 0.01;
+        const wick = wicks[index];
+        if (wick) {
+          const wickHeight = Number(wick.userData.wickHeight ?? 0.02);
+          wick.scale.y = shown ? wickHeight : 0.01;
         }
       });
       renderer.render(scene, camera);
-      if (state.scrubIndex != null && vectors[state.scrubIndex] && pointsRef.current[state.scrubIndex]) {
+      if (scrubIndex != null && vectors[scrubIndex] && candlesRef.current[scrubIndex]) {
         placeScrub(
           scrubRef.current,
-          vectors[state.scrubIndex],
+          vectors[scrubIndex],
           group,
           projected,
           camera,
           host,
-          pointsRef.current[state.scrubIndex],
+          candlesRef.current[scrubIndex],
         );
       }
     };
@@ -370,8 +326,8 @@ export function Chart3D({ points, positive }: Chart3DProps) {
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.applySeries(points, positive);
-  }, [points, positive, failed]);
+    sceneRef.current?.applySeries(candles);
+  }, [candles, failed]);
 
   if (failed) {
     return (
@@ -380,9 +336,6 @@ export function Chart3D({ points, positive }: Chart3DProps) {
       </div>
     );
   }
-
-  const high = points.length ? Math.max(...points.map((point) => point.close)) : 0;
-  const low = points.length ? Math.min(...points.map((point) => point.close)) : 0;
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
@@ -393,34 +346,12 @@ export function Chart3D({ points, positive }: Chart3DProps) {
           className="pointer-events-none absolute left-0 top-0 rounded-lg border border-cyan-300/30 bg-[#0b1220]/95 px-2 py-1 text-xs text-slate-100 opacity-0"
         />
         <p className="pointer-events-none absolute bottom-3 left-3 text-[11px] text-slate-500">
-          Slide along the line to read the price at that time.
+          Slide along the chart to read the price at that time.
         </p>
       </div>
-      <aside className="flex shrink-0 flex-row gap-4 rounded-2xl border border-white/10 bg-[#070b14] px-4 py-3 sm:w-48 sm:flex-col sm:justify-center sm:gap-6">
-        <div>
-          <p className="text-xs leading-5 text-slate-400">Stock high price</p>
-          <p className="mt-1 text-lg font-semibold text-white">{formatPrice(high)}</p>
-        </div>
-        <div>
-          <p className="text-xs leading-5 text-slate-400">Stock low price</p>
-          <p className="mt-1 text-lg font-semibold text-white">{formatPrice(low)}</p>
-        </div>
-      </aside>
+      <ChartLegend high={high} low={low} />
     </div>
   );
-}
-
-function markerIndexes(count: number, closes: number[], min: number, max: number) {
-  const indexes = new Set<number>([0, count - 1]);
-  const high = closes.indexOf(max);
-  const low = closes.indexOf(min);
-  if (high >= 0) indexes.add(high);
-  if (low >= 0) indexes.add(low);
-  const samples = Math.min(6, count);
-  for (let step = 1; step < samples - 1; step += 1) {
-    indexes.add(Math.round((step / (samples - 1)) * (count - 1)));
-  }
-  return [...indexes].sort((a, b) => a - b);
 }
 
 function placeScrub(
@@ -430,7 +361,7 @@ function placeScrub(
   projected: THREE.Vector3,
   camera: THREE.PerspectiveCamera,
   host: HTMLDivElement,
-  point: ChartPoint,
+  candle: Candle,
 ) {
   if (!label) return;
   projected.copy(local);
@@ -438,11 +369,11 @@ function placeScrub(
   projected.project(camera);
   const x = (projected.x * 0.5 + 0.5) * host.clientWidth;
   const y = (-projected.y * 0.5 + 0.5) * host.clientHeight;
-  label.textContent = `${formatPrice(point.close)} · ${formatTime(point.time)}`;
+  label.textContent = `${formatPrice(candle.close)} · ${formatTime(candle.time)}`;
   const width = label.offsetWidth || 140;
   const height = label.offsetHeight || 28;
   const left = Math.min(Math.max(8, x - width / 2), host.clientWidth - width - 8);
-  const top = Math.min(Math.max(8, y - height - 12), host.clientHeight - height - 8);
+  const top = Math.min(Math.max(8, y - height - 28), host.clientHeight - height - 8);
   label.style.opacity = projected.z < 1 ? "1" : "0";
   label.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
 }
