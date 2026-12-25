@@ -20,6 +20,23 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Accept-CH",
+            value: "Sec-CH-Viewport-Width, Sec-CH-Viewport-Height, Viewport-Width",
+          },
+          {
+            key: "Critical-CH",
+            value: "Sec-CH-Viewport-Width, Sec-CH-Viewport-Height",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

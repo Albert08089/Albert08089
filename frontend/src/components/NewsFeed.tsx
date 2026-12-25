@@ -22,13 +22,13 @@ export function NewsFeed({
     );
   }
 
-  if (loading) {
+  if (loading && items.length === 0) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
-            className="h-20 animate-pulse rounded-2xl bg-white/5"
+            className="h-28 animate-pulse rounded-2xl bg-white/5"
           />
         ))}
       </div>

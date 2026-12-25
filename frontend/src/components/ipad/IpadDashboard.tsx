@@ -2,7 +2,6 @@
 
 import { IpadLandscapeDashboard } from "./landscape/IpadLandscapeDashboard";
 import { IpadPortraitDashboard } from "./portrait/IpadPortraitDashboard";
-import { IpadBoot } from "./IpadWidgets";
 import { useIpadMarket } from "./useIpadMarket";
 import { useIpadOrientation } from "./useIpadOrientation";
 
@@ -14,11 +13,22 @@ export function IpadDashboard({
   const orientation = useIpadOrientation();
   const market = useIpadMarket();
 
-  if (!orientation) return <IpadBoot />;
-
-  return orientation === "portrait" ? (
-    <IpadPortraitDashboard market={market} deskPathPrefix={deskPathPrefix} />
-  ) : (
-    <IpadLandscapeDashboard market={market} deskPathPrefix={deskPathPrefix} />
+  return (
+    <div className="ipad-orientation-root">
+      <div className="ipad-portrait-tree">
+        <IpadPortraitDashboard
+          market={market}
+          deskPathPrefix={deskPathPrefix}
+          chartsActive={orientation === "portrait"}
+        />
+      </div>
+      <div className="ipad-landscape-tree">
+        <IpadLandscapeDashboard
+          market={market}
+          deskPathPrefix={deskPathPrefix}
+          chartsActive={orientation === "landscape"}
+        />
+      </div>
+    </div>
   );
 }

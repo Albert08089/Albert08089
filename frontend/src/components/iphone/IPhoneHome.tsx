@@ -41,7 +41,13 @@ export function IPhoneHome() {
           <Brand compact />
         </div>
         <IPhoneSearch />
-        {market.stocks?.stocks.length ? <IPhoneTickerTape stocks={market.stocks.stocks} /> : null}
+        <div className="mt-3 h-6">
+          {market.stocks?.stocks.length ? (
+            <IPhoneTickerTape stocks={market.stocks.stocks} />
+          ) : (
+            <div className="h-full animate-pulse rounded bg-white/5" />
+          )}
+        </div>
       </header>
 
       <main className="flex flex-col gap-4 px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -58,7 +64,9 @@ export function IPhoneHome() {
             fallbackReason={market.stocks.fallbackReason}
             asOf={market.stocks.asOf}
           />
-        ) : null}
+        ) : (
+          <div className="min-h-[3.25rem] animate-pulse rounded-2xl bg-white/5" />
+        )}
 
         <section className="grid grid-cols-3 gap-2">
           {leaders.map((item) => (
@@ -72,9 +80,11 @@ export function IPhoneHome() {
           ))}
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-[#101624] p-4">
+        <section className="min-h-[11.5rem] rounded-3xl border border-white/10 bg-[#101624] p-4">
           <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Selected name</p>
-          {market.selectedStock ? (
+          {market.loading && !market.selectedStock ? (
+            <div className="mt-3 h-28 animate-pulse rounded-2xl bg-white/5" />
+          ) : market.selectedStock ? (
             <>
               <div className="mt-1 flex items-baseline justify-between gap-3">
                 <h1 className="text-3xl font-semibold">{market.selectedStock.symbol}</h1>
@@ -207,7 +217,7 @@ function LeaderChip({
       type="button"
       disabled={!stock}
       onClick={() => stock && onSelect(stock.symbol)}
-      className="min-w-0 rounded-2xl border border-white/10 bg-[#101624] px-2.5 py-3 text-left"
+      className="min-h-[5.5rem] min-w-0 rounded-2xl border border-white/10 bg-[#101624] px-2.5 py-3 text-left"
     >
       <p className="truncate text-[10px] uppercase tracking-[0.12em] text-slate-400">{title}</p>
       {loading ? (
@@ -229,7 +239,7 @@ function LeaderChip({
 function IPhoneTickerTape({ stocks }: { stocks: StockQuote[] }) {
   const loop = [...stocks, ...stocks];
   return (
-    <div className="mt-3 overflow-hidden">
+    <div className="overflow-hidden">
       <div className="flex min-w-max animate-[ticker_40s_linear_infinite] gap-6 text-xs">
         {loop.map((stock, index) => (
           <span key={`${stock.symbol}-${index}`} className="flex items-center gap-2 text-slate-300">

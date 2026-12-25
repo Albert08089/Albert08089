@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { CandlestickChart } from "@/components/CandlestickChart";
 import { Chart3D } from "@/components/Chart3D";
+import { LoadReveal } from "@/components/LoadReveal";
+import { useDeferredMount } from "@/hooks/useDeferredMount";
 import type { ChartPoint, ChartRange } from "@/lib/types";
 
 const RANGES: ChartRange[] = ["1d", "5d", "1mo", "3mo", "1y"];
@@ -24,9 +26,11 @@ export function PcChartPanel({
   error,
 }: PcChartPanelProps) {
   const [view, setView] = useState<"3d" | "2d">("3d");
+  const chartReady = useDeferredMount(points.length > 0 && !error);
+  const showChart = points.length > 0 && !error && chartReady;
 
   return (
-    <section className="shrink-0 rounded-2xl border border-white/10 bg-[#101624] p-4 shadow-[0_20px_80px_rgba(0,0,0,0.35)]">
+    <section className="chart-slot shrink-0 rounded-2xl border border-white/10 bg-[#101624] p-4 shadow-[0_20px_80px_rgba(0,0,0,0.35)]">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Price chart</p>
@@ -54,7 +58,9 @@ export function PcChartPanel({
                 type="button"
                 onClick={() => onRangeChange(value)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                  range === value ? "bg-cyan-400 text-slate-950" : "text-slate-300 hover:text-white"
+                  range === value
+                    ? "bg-cyan-400 text-slate-950"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 {value.toUpperCase()}
@@ -66,28 +72,32 @@ export function PcChartPanel({
 
       {error ? (
         <EmptyChart message={error} />
-      ) : points.length === 0 && loading ? (
+      ) : !showChart && (loading || points.length > 0) ? (
         <EmptyChart message="Loading chart…" />
       ) : points.length === 0 ? (
         <EmptyChart message="No chart points are available for this range." />
-      ) : view === "3d" ? (
-        <div className="relative">
-          <Chart3D points={points} />
-          {loading ? (
-            <p className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
-              Updating chart…
-            </p>
-          ) : null}
-        </div>
       ) : (
-        <div className="relative">
-          {loading ? (
-            <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
-              Updating chart…
-            </p>
-          ) : null}
-          <CandlestickChart points={points} />
-        </div>
+        <LoadReveal ready>
+          {view === "3d" ? (
+            <div className="relative">
+              <Chart3D points={points} />
+              {loading ? (
+                <p className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+                  Updating chart…
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <div className="relative">
+              {loading ? (
+                <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+                  Updating chart…
+                </p>
+              ) : null}
+              <CandlestickChart points={points} />
+            </div>
+          )}
+        </LoadReveal>
       )}
     </section>
   );
@@ -95,8 +105,11 @@ export function PcChartPanel({
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex h-96 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
-      {message}
+    <div className="flex min-h-96 flex-col gap-3 sm:flex-row">
+      <div className="flex h-96 flex-1 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
+        {message}
+      </div>
+      <div className="h-24 animate-pulse rounded-2xl bg-white/5 sm:h-auto sm:w-48" />
     </div>
   );
 }

@@ -42,7 +42,9 @@ export function IPhoneStock({ symbol }: { symbol: string }) {
 
         {page.source ? (
           <IPhoneStatus source={page.source} fallbackReason={page.fallbackReason} />
-        ) : null}
+        ) : (
+          <div className="h-12 animate-pulse rounded-2xl bg-white/5" />
+        )}
 
         {page.loading ? (
           <div className="h-28 animate-pulse rounded-3xl bg-white/5" />

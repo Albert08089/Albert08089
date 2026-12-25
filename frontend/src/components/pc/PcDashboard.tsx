@@ -20,7 +20,13 @@ export function PcDashboard() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.16),_transparent_55%)]" />
       <PcHeader
         title="AI and tech market desk"
-        stocksTape={market.stocks?.stocks.length ? <PcTickerTape stocks={market.stocks.stocks} /> : null}
+        stocksTape={
+          market.stocks?.stocks.length ? (
+            <PcTickerTape stocks={market.stocks.stocks} />
+          ) : (
+            <div className="h-[33px] animate-pulse border-t border-white/5 bg-white/5" />
+          )
+        }
       />
 
       <main className="relative flex min-h-0 flex-1 flex-col gap-3 px-6 py-3">
@@ -40,7 +46,9 @@ export function PcDashboard() {
             fallbackReason={market.stocks.fallbackReason}
             asOf={market.stocks.asOf}
           />
-        ) : null}
+        ) : (
+          <div className="h-[38px] shrink-0 animate-pulse rounded-xl bg-white/5" />
+        )}
 
         <section className="grid shrink-0 grid-cols-3 gap-3">
           <LeaderCard title="Top gainer" stock={market.stocks?.leaders.gainer} loading={market.loading} />
@@ -61,11 +69,13 @@ export function PcDashboard() {
           />
 
           <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
-            <div className="shrink-0 rounded-2xl border border-white/10 bg-[#101624] px-5 py-3">
+            <div className="min-h-[118px] shrink-0 rounded-2xl border border-white/10 bg-[#101624] px-5 py-3">
               <div className="flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Selected name</p>
-                  {market.selectedStock ? (
+                  {market.loading && !market.selectedStock ? (
+                    <div className="mt-2 h-16 animate-pulse rounded-xl bg-white/5" />
+                  ) : market.selectedStock ? (
                     <>
                       <div className="mt-1 flex items-baseline gap-3">
                         <h2 className="text-3xl font-semibold">{market.selectedStock.symbol}</h2>
@@ -127,10 +137,10 @@ function LeaderCard({
   loading: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#101624] px-4 py-3">
+    <div className="h-[104px] rounded-2xl border border-white/10 bg-[#101624] px-4 py-3">
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{title}</p>
       {loading ? (
-        <div className="mt-3 h-12 animate-pulse rounded-xl bg-white/5" />
+        <div className="mt-2 h-12 animate-pulse rounded-xl bg-white/5" />
       ) : stock ? (
         <div className="mt-2 flex items-end justify-between gap-3">
           <div>

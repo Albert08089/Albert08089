@@ -3,7 +3,7 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -40,10 +40,10 @@ export function DeviceProvider({
 }) {
   const [device, setDevice] = useState<DeviceClass>(initialDevice);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function sync() {
       const next = detectClientDevice(initialDevice);
-      setDevice(next);
+      setDevice((current) => (current === next ? current : next));
       document.documentElement.dataset.device = next;
     }
 
@@ -55,10 +55,6 @@ export function DeviceProvider({
       window.removeEventListener("orientationchange", sync);
     };
   }, [initialDevice]);
-
-  useEffect(() => {
-    document.documentElement.dataset.device = device;
-  }, [device]);
 
   const value = useMemo(() => ({ device }), [device]);
   return <DeviceContext.Provider value={value}>{children}</DeviceContext.Provider>;

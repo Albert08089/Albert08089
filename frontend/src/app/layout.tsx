@@ -29,6 +29,12 @@ export const viewport: Viewport = {
   themeColor: "#070b14",
 };
 
+function parsePositiveInt(value: string | null): number | null {
+  if (!value) return null;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -36,11 +42,20 @@ export default async function RootLayout({
 }>) {
   const headerStore = await headers();
   const initialDevice = resolveDeviceClass({
+    override: headerStore.get("x-device-override"),
     userAgent: headerStore.get("user-agent"),
+    width: parsePositiveInt(headerStore.get("x-viewport-width")),
   });
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=window.matchMedia("(orientation: portrait)").matches||window.innerHeight>=window.innerWidth;document.documentElement.dataset.ipadOrientation=p?"portrait":"landscape";}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <DeviceProvider initialDevice={initialDevice}>{children}</DeviceProvider>
       </body>

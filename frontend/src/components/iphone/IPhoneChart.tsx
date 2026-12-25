@@ -3,7 +3,9 @@
 import { useState } from "react";
 
 import { Chart3D } from "@/components/Chart3D";
+import { LoadReveal } from "@/components/LoadReveal";
 import { IPhoneCandlestickChart } from "@/components/iphone/IPhoneCandlestickChart";
+import { useDeferredMount } from "@/hooks/useDeferredMount";
 import type { ChartPoint, ChartRange } from "@/lib/types";
 
 const RANGES: ChartRange[] = ["1d", "5d", "1mo", "3mo", "1y"];
@@ -24,6 +26,8 @@ export function IPhoneChart({
   error,
 }: IPhoneChartProps) {
   const [view, setView] = useState<"2d" | "3d">("2d");
+  const chartReady = useDeferredMount(points.length > 0 && !error);
+  const showChart = points.length > 0 && !error && chartReady;
 
   return (
     <section className="rounded-3xl border border-white/10 bg-[#101624] p-3">
@@ -63,29 +67,33 @@ export function IPhoneChart({
         ))}
       </div>
 
-      {error ? (
-        <EmptyChart message={error} />
-      ) : points.length === 0 && loading ? (
-        <EmptyChart message="Loading chart…" />
-      ) : points.length === 0 ? (
-        <EmptyChart message="No chart points are available for this range." />
-      ) : (
-        <div className="relative">
-          {loading ? (
-            <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
-              Updating chart…
-            </p>
-          ) : null}
-          {view === "2d" ? <IPhoneCandlestickChart points={points} /> : <Chart3D points={points} />}
-        </div>
-      )}
+      <div className="chart-slot-phone">
+        {error ? (
+          <EmptyChart message={error} />
+        ) : !showChart && (loading || points.length > 0) ? (
+          <EmptyChart message="Loading chart…" />
+        ) : points.length === 0 ? (
+          <EmptyChart message="No chart points are available for this range." />
+        ) : (
+          <LoadReveal ready>
+            <div className="relative">
+              {loading ? (
+                <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/50 px-2 py-1 text-[11px] text-slate-300">
+                  Updating chart…
+                </p>
+              ) : null}
+              {view === "2d" ? <IPhoneCandlestickChart points={points} /> : <Chart3D points={points} />}
+            </div>
+          </LoadReveal>
+        )}
+      </div>
     </section>
   );
 }
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex h-72 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
+    <div className="flex min-h-[22.5rem] items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-400">
       {message}
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchChart, fetchMarketNews, fetchStocks } from "@/lib/api";
 import type {
@@ -26,40 +26,58 @@ export function useMarketHome() {
   const [error, setError] = useState<string | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
   const [newsError, setNewsError] = useState<string | null>(null);
+  const selectedRef = useRef(selected);
+  const stocksRef = useRef(stocks);
+  const newsRef = useRef(news);
+  const chartPointsRef = useRef(chartPoints);
+  selectedRef.current = selected;
+  stocksRef.current = stocks;
+  newsRef.current = news;
+  chartPointsRef.current = chartPoints;
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      setLoading(true);
-      setNewsLoading(true);
+      const firstStocks = stocksRef.current == null;
+      const firstNews = newsRef.current.length === 0;
+      if (firstStocks) setLoading(true);
+      if (firstNews) setNewsLoading(true);
       setError(null);
       setNewsError(null);
-      try {
-        const payload = await fetchStocks();
-        if (cancelled) return;
-        setStocks(payload);
-        if (!payload.stocks.some((stock) => stock.symbol === selected) && payload.stocks[0]) {
-          setSelected(payload.stocks[0].symbol);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Unable to load stocks");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
 
-      try {
-        const payload = await fetchMarketNews();
-        if (!cancelled) setNews(payload.items);
-      } catch (err) {
-        if (!cancelled) {
-          setNewsError(err instanceof Error ? err.message : "Unable to load news");
-        }
-      } finally {
-        if (!cancelled) setNewsLoading(false);
-      }
+      const stocksTask = fetchStocks()
+        .then((payload) => {
+          if (cancelled) return;
+          setStocks(payload);
+          const current = selectedRef.current;
+          if (!payload.stocks.some((stock) => stock.symbol === current) && payload.stocks[0]) {
+            setSelected(payload.stocks[0].symbol);
+          }
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : "Unable to load stocks");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+
+      const newsTask = fetchMarketNews()
+        .then((payload) => {
+          if (!cancelled) setNews(payload.items);
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setNewsError(err instanceof Error ? err.message : "Unable to load news");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setNewsLoading(false);
+        });
+
+      await Promise.all([stocksTask, newsTask]);
     }
 
     load();
@@ -68,14 +86,12 @@ export function useMarketHome() {
       cancelled = true;
       window.clearInterval(timer);
     };
-    // selected is only used to recover a missing ticker after the first load
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     async function loadChart() {
-      setChartLoading(true);
+      if (chartPointsRef.current.length === 0) setChartLoading(true);
       setChartError(null);
       try {
         const payload = await fetchChart(selected, range);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { NewsFeed } from "@/components/NewsFeed";
 import { Sparkline } from "@/components/Sparkline";
+import { StatusBanner } from "@/components/StatusBanner";
 import { StockChart } from "@/components/StockChart";
 import { StockSearch } from "@/components/StockSearch";
 import {
@@ -25,15 +26,27 @@ import type {
 
 import { IPAD_SORTS } from "./market";
 
-export function IpadBoot() {
+export function IpadTickerSlot({ stocks }: { stocks?: StockQuote[] }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center bg-[#070b14] text-slate-400"
-      data-ipad-view="boot"
-    >
-      Loading iPad desk…
+    <div className="h-[37px]">
+      {stocks?.length ? <IpadTickerTape stocks={stocks} /> : <div className="h-full animate-pulse bg-white/5" />}
     </div>
   );
+}
+
+export function IpadStatusSlot({
+  source,
+  fallbackReason,
+  asOf,
+}: {
+  source?: string;
+  fallbackReason?: string | null;
+  asOf?: string;
+}) {
+  if (!source) {
+    return <div className="h-[66px] animate-pulse rounded-2xl bg-white/5" />;
+  }
+  return <StatusBanner source={source} fallbackReason={fallbackReason} asOf={asOf} />;
 }
 
 export function IpadTickerTape({ stocks }: { stocks: StockQuote[] }) {
@@ -70,7 +83,7 @@ export function IpadMarketHeader({
           <StockSearch deskPathPrefix={deskPathPrefix} />
         </div>
       </div>
-      {stocks?.length ? <IpadTickerTape stocks={stocks} /> : null}
+      <IpadTickerSlot stocks={stocks} />
     </header>
   );
 }
@@ -154,14 +167,14 @@ export function IpadLeaderCard({
       <button
         type="button"
         onClick={() => onSelect(stock.symbol)}
-        className="min-h-11 shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4 text-left hover:border-cyan-300/40"
+        className="min-h-[8.5rem] shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4 text-left hover:border-cyan-300/40"
       >
         {body}
       </button>
     );
   }
 
-  return <div className="shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4">{body}</div>;
+  return <div className="min-h-[8.5rem] shrink-0 rounded-3xl border border-white/10 bg-[#101624] p-4">{body}</div>;
 }
 
 export function IpadSelectedQuote({
@@ -172,7 +185,7 @@ export function IpadSelectedQuote({
   deskPathPrefix: string;
 }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#101624] p-5">
+    <div className="min-h-[7.5rem] rounded-3xl border border-white/10 bg-[#101624] p-5">
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Selected name</p>
       {stock ? (
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
@@ -209,6 +222,7 @@ export function IpadChartPanel({
   positive,
   loading,
   error,
+  active = true,
 }: {
   points: ChartPoint[];
   range: ChartRange;
@@ -216,17 +230,27 @@ export function IpadChartPanel({
   positive: boolean;
   loading?: boolean;
   error?: string | null;
+  active?: boolean;
 }) {
   return (
-    <div data-ipad-chart="candlesticks">
-      <StockChart
-        points={points}
-        range={range}
-        onRangeChange={onRangeChange}
-        positive={positive}
-        loading={loading}
-        error={error}
-      />
+    <div data-ipad-chart="candlesticks" className="chart-slot">
+      {active ? (
+        <StockChart
+          points={points}
+          range={range}
+          onRangeChange={onRangeChange}
+          positive={positive}
+          loading={loading}
+          error={error}
+        />
+      ) : (
+        <div className="flex min-h-96 flex-col gap-3 sm:flex-row">
+          <div className="flex h-96 flex-1 items-center justify-center rounded-3xl border border-white/10 bg-[#101624] text-sm text-slate-400">
+            Loading chart…
+          </div>
+          <div className="h-24 animate-pulse rounded-2xl bg-white/5 sm:h-auto sm:w-48" />
+        </div>
+      )}
     </div>
   );
 }

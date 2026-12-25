@@ -1,7 +1,5 @@
 "use client";
 
-import { StatusBanner } from "@/components/StatusBanner";
-
 import {
   IpadApiError,
   IpadChartPanel,
@@ -9,6 +7,7 @@ import {
   IpadMarketHeader,
   IpadNewsPanel,
   IpadSelectedQuote,
+  IpadStatusSlot,
   IpadWatchlist,
 } from "../IpadWidgets";
 import type { IpadMarketState } from "../useIpadMarket";
@@ -16,9 +15,11 @@ import type { IpadMarketState } from "../useIpadMarket";
 export function IpadLandscapeDashboard({
   market,
   deskPathPrefix,
+  chartsActive = true,
 }: {
   market: IpadMarketState;
   deskPathPrefix: string;
+  chartsActive?: boolean;
 }) {
   const {
     stocks,
@@ -51,9 +52,11 @@ export function IpadLandscapeDashboard({
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
         {error ? <IpadApiError message={error} /> : null}
-        {stocks ? (
-          <StatusBanner source={stocks.source} fallbackReason={stocks.fallbackReason} asOf={stocks.asOf} />
-        ) : null}
+        <IpadStatusSlot
+          source={stocks?.source}
+          fallbackReason={stocks?.fallbackReason}
+          asOf={stocks?.asOf}
+        />
 
         <div className="grid min-h-0 flex-1 grid-cols-[280px_minmax(0,1fr)_300px] gap-3">
           <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto">
@@ -99,6 +102,7 @@ export function IpadLandscapeDashboard({
               positive={(selectedStock?.changePercent ?? 0) >= 0}
               loading={chartLoading}
               error={chartError}
+              active={chartsActive}
             />
           </section>
 

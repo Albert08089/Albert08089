@@ -1,7 +1,6 @@
 "use client";
 
 import { FloatingTickers } from "@/components/FloatingTickers";
-import { StatusBanner } from "@/components/StatusBanner";
 
 import {
   IpadApiError,
@@ -10,6 +9,7 @@ import {
   IpadMarketHeader,
   IpadNewsPanel,
   IpadSelectedQuote,
+  IpadStatusSlot,
   IpadWatchlist,
 } from "../IpadWidgets";
 import type { IpadMarketState } from "../useIpadMarket";
@@ -17,9 +17,11 @@ import type { IpadMarketState } from "../useIpadMarket";
 export function IpadPortraitDashboard({
   market,
   deskPathPrefix,
+  chartsActive = true,
 }: {
   market: IpadMarketState;
   deskPathPrefix: string;
+  chartsActive?: boolean;
 }) {
   const {
     stocks,
@@ -53,13 +55,17 @@ export function IpadPortraitDashboard({
 
       <main className="relative mx-auto flex max-w-4xl flex-col gap-4 px-5 py-5">
         {error ? <IpadApiError message={error} /> : null}
-        {stocks ? (
-          <StatusBanner source={stocks.source} fallbackReason={stocks.fallbackReason} asOf={stocks.asOf} />
-        ) : null}
+        <IpadStatusSlot
+          source={stocks?.source}
+          fallbackReason={stocks?.fallbackReason}
+          asOf={stocks?.asOf}
+        />
 
         {stocks?.stocks.length ? (
           <FloatingTickers stocks={stocks.stocks} onSelect={setSelected} />
-        ) : null}
+        ) : (
+          <div className="h-52 animate-pulse rounded-3xl bg-white/5" />
+        )}
 
         <section className="grid grid-cols-3 gap-3">
           <IpadLeaderCard
@@ -90,6 +96,7 @@ export function IpadPortraitDashboard({
           positive={(selectedStock?.changePercent ?? 0) >= 0}
           loading={chartLoading}
           error={chartError}
+          active={chartsActive}
         />
         <IpadWatchlist
           query={query}

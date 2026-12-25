@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { fetchChart, fetchStock, fetchSymbolNews } from "@/lib/api";
 import type { ChartPoint, ChartRange, NewsItem, StockQuote } from "@/lib/types";
@@ -18,40 +18,53 @@ export function useStockPage(symbol: string) {
   const [error, setError] = useState<string | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
   const [newsError, setNewsError] = useState<string | null>(null);
+  const stockRef = useRef(stock);
+  const newsRef = useRef(news);
+  const pointsRef = useRef(points);
+  stockRef.current = stock;
+  newsRef.current = news;
+  pointsRef.current = points;
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      setLoading(true);
-      setNewsLoading(true);
+      if (stockRef.current == null) setLoading(true);
+      if (newsRef.current.length === 0) setNewsLoading(true);
       setError(null);
       setNewsError(null);
-      try {
-        const quote = await fetchStock(symbol);
-        if (!cancelled) setStock(quote);
-      } catch (err) {
-        if (!cancelled) {
-          setStock(null);
-          setError(err instanceof Error ? err.message : "Unable to load this ticker");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
 
-      try {
-        const payload = await fetchSymbolNews(symbol);
-        if (!cancelled) {
-          setNews(payload.items);
-          setSource(payload.source);
-          setFallbackReason(payload.fallbackReason);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setNewsError(err instanceof Error ? err.message : "Unable to load news");
-        }
-      } finally {
-        if (!cancelled) setNewsLoading(false);
-      }
+      const quoteTask = fetchStock(symbol)
+        .then((quote) => {
+          if (!cancelled) setStock(quote);
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setStock(null);
+            setError(err instanceof Error ? err.message : "Unable to load this ticker");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+
+      const newsTask = fetchSymbolNews(symbol)
+        .then((payload) => {
+          if (!cancelled) {
+            setNews(payload.items);
+            setSource(payload.source);
+            setFallbackReason(payload.fallbackReason);
+          }
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setNewsError(err instanceof Error ? err.message : "Unable to load news");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setNewsLoading(false);
+        });
+
+      await Promise.all([quoteTask, newsTask]);
     }
     load();
     return () => {
@@ -62,7 +75,7 @@ export function useStockPage(symbol: string) {
   useEffect(() => {
     let cancelled = false;
     async function loadChart() {
-      setChartLoading(true);
+      if (pointsRef.current.length === 0) setChartLoading(true);
       setChartError(null);
       try {
         const payload = await fetchChart(symbol, range);

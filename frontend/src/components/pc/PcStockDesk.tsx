@@ -29,7 +29,11 @@ export function PcStockDesk({ symbol }: { symbol: string }) {
           </div>
         ) : null}
 
-        {page.source ? <PcStatus source={page.source} fallbackReason={page.fallbackReason} /> : null}
+        {page.source ? (
+          <PcStatus source={page.source} fallbackReason={page.fallbackReason} />
+        ) : (
+          <div className="h-[38px] shrink-0 animate-pulse rounded-xl bg-white/5" />
+        )}
 
         <section className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_360px] gap-4">
           <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">

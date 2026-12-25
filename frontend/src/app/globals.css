@@ -37,3 +37,72 @@ body {
     transform: translateX(-50%);
   }
 }
+
+@keyframes load-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.load-reveal {
+  opacity: 0;
+}
+
+.load-reveal.is-ready {
+  animation: load-reveal 280ms ease-out both;
+}
+
+.chart-slot {
+  min-height: 24rem;
+}
+
+.chart-slot-phone {
+  min-height: 16rem;
+}
+
+.ticker-slot {
+  min-height: 2rem;
+}
+
+.ipad-portrait-tree,
+.ipad-landscape-tree {
+  display: none;
+}
+
+html[data-ipad-orientation="portrait"] .ipad-portrait-tree,
+html:not([data-ipad-orientation]) .ipad-portrait-tree {
+  display: block;
+}
+
+html[data-ipad-orientation="landscape"] .ipad-landscape-tree {
+  display: block;
+}
+
+@media (orientation: portrait) {
+  html:not([data-ipad-orientation="landscape"]) .ipad-portrait-tree {
+    display: block;
+  }
+  html:not([data-ipad-orientation="landscape"]) .ipad-landscape-tree {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) {
+  html:not([data-ipad-orientation="portrait"]) .ipad-portrait-tree {
+    display: none;
+  }
+  html:not([data-ipad-orientation="portrait"]) .ipad-landscape-tree {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-reveal,
+  .load-reveal.is-ready {
+    opacity: 1;
+    animation: none;
+  }
+}

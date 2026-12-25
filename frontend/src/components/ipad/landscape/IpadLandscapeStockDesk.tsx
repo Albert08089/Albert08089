@@ -1,13 +1,12 @@
 "use client";
 
-import { StatusBanner } from "@/components/StatusBanner";
-
 import {
   IpadChartPanel,
   IpadDeskHeader,
   IpadDeskQuote,
   IpadDeskStats,
   IpadNewsPanel,
+  IpadStatusSlot,
 } from "../IpadWidgets";
 import type { IpadDeskState } from "../useIpadDesk";
 
@@ -15,10 +14,12 @@ export function IpadLandscapeStockDesk({
   symbol,
   desk,
   deskPathPrefix,
+  chartsActive = true,
 }: {
   symbol: string;
   desk: IpadDeskState;
   deskPathPrefix: string;
+  chartsActive?: boolean;
 }) {
   const {
     stock,
@@ -51,7 +52,7 @@ export function IpadLandscapeStockDesk({
             </div>
           ) : null}
 
-          {source ? <StatusBanner source={source} fallbackReason={fallbackReason} /> : null}
+          <IpadStatusSlot source={source ?? undefined} fallbackReason={fallbackReason} />
 
           {loading ? (
             <div className="h-28 animate-pulse rounded-3xl bg-white/5" />
@@ -69,6 +70,7 @@ export function IpadLandscapeStockDesk({
             positive={(stock?.changePercent ?? 0) >= 0}
             loading={chartLoading}
             error={chartError}
+            active={chartsActive}
           />
         </section>
 

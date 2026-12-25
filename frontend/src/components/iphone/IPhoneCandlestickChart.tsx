@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { ChartLegend } from "@/components/ChartLegend";
 import { candleRange, toCandles, type Candle } from "@/lib/candles";
@@ -21,7 +21,7 @@ export function IPhoneCandlestickChart({ points }: { points: ChartPoint[] }) {
     setScrub(null);
   }, [points]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     const update = () => {
