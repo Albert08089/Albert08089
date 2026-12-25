@@ -1,10 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
 import { Chart3D } from "@/components/Chart3D";
 import { LoadPlaceholder } from "@/components/LoadPlaceholder";
-import { IPhoneCandlestickChart } from "@/components/iphone/IPhoneCandlestickChart";
 import type { ChartPoint, ChartRange } from "@/lib/types";
 
 const RANGES: ChartRange[] = ["1d", "5d", "1mo", "3mo", "1y"];
@@ -24,29 +21,11 @@ export function IPhoneChart({
   loading,
   error,
 }: IPhoneChartProps) {
-  const [view, setView] = useState<"2d" | "3d">("2d");
-
   return (
     <section className="rounded-3xl border border-[#14a3a1]/20 bg-[#101624] p-3">
-      <div className="mb-3 flex items-end justify-between gap-3 px-1">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">Price chart</p>
-          <h2 className="text-base font-semibold text-white">Candlesticks</h2>
-        </div>
-        <div className="flex rounded-full border border-white/10 bg-black/20 p-1">
-          {(["2d", "3d"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setView(value)}
-              className={`min-h-9 min-w-11 rounded-full px-3 text-xs font-medium ${
-                view === value ? "bg-white text-slate-950" : "text-slate-300"
-              }`}
-            >
-              {value.toUpperCase()}
-            </button>
-          ))}
-        </div>
+      <div className="mb-3 px-1">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-[#7ad4d2]/80">Price chart</p>
+        <h2 className="text-base font-semibold text-white">Candlesticks</h2>
       </div>
 
       <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -77,7 +56,7 @@ export function IPhoneChart({
               Updating chart…
             </p>
           ) : null}
-          {view === "2d" ? <IPhoneCandlestickChart points={points} /> : <Chart3D points={points} />}
+          <Chart3D points={points} />
         </div>
       )}
     </section>
