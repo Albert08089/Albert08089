@@ -16,9 +16,9 @@ type Chart3DProps = {
   points: ChartPoint[];
 };
 
-const SCENE_YAW = 0.42;
-const SCENE_PITCH = 0.2;
-const REVEAL_MS = 900;
+const SCENE_YAW = 0.28;
+const SCENE_PITCH = 0.14;
+const CANDLE_YAW = 0.2;
 const UP = CHART_UP;
 const DOWN = CHART_DOWN;
 const NAVY = 0x04101c;
@@ -42,13 +42,16 @@ export function Chart3D({ points }: Chart3DProps) {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
+      });
     } catch {
       setFailed(true);
       return;
     }
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(NAVY);
     scene.fog = new THREE.FogExp2(NAVY, 0.028);
@@ -60,7 +63,7 @@ export function Chart3D({ points }: Chart3DProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(NAVY, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    renderer.toneMappingExposure = 0.92;
     host.appendChild(renderer.domElement);
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -75,10 +78,10 @@ export function Chart3D({ points }: Chart3DProps) {
     const fill = new THREE.DirectionalLight(0x3a6a88, 0.38);
     fill.position.set(-6, 2.4, -3);
     scene.add(fill);
-    const upGlow = new THREE.PointLight(0x3dff8f, 1.15, 9, 1.8);
+    const upGlow = new THREE.PointLight(0x3dff8f, 0.55, 9, 2);
     upGlow.position.set(2.2, 1.1, 1.4);
     scene.add(upGlow);
-    const downGlow = new THREE.PointLight(0xff8c22, 1.05, 9, 1.8);
+    const downGlow = new THREE.PointLight(0xff8c22, 0.5, 9, 2);
     downGlow.position.set(-2.1, 0.7, 1.2);
     scene.add(downGlow);
 
@@ -124,11 +127,10 @@ export function Chart3D({ points }: Chart3DProps) {
     const composer = new EffectComposer(renderer);
     const renderPass = new RenderPass(scene, camera);
     composer.addPass(renderPass);
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.22, 0.52);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.1, 0.12, 0.72);
     composer.addPass(bloom);
 
     const projected = new THREE.Vector3();
-    let frame = 0;
     let vectors: THREE.Vector3[] = [];
     let bodies: THREE.Mesh[] = [];
     let wicks: THREE.Mesh[] = [];
@@ -138,7 +140,6 @@ export function Chart3D({ points }: Chart3DProps) {
     let scrubMarker: THREE.Mesh | null = null;
     let guide: THREE.Line | null = null;
     let scrubIndex: number | null = null;
-    let revealStarted = performance.now();
     const glowTextures: THREE.Texture[] = [];
 
     const clearGlows = () => {
@@ -185,12 +186,30 @@ export function Chart3D({ points }: Chart3DProps) {
       clearGlows();
     };
 
+    const draw = () => {
+      composer.render();
+      if (scrubIndex != null && vectors[scrubIndex] && candlesRef.current[scrubIndex]) {
+        placeScrub(
+          scrubRef.current,
+          vectors[scrubIndex],
+          group,
+          projected,
+          camera,
+          host,
+          candlesRef.current[scrubIndex],
+        );
+      }
+    };
+
     const applySeries = (next: Candle[]) => {
       clearSeries();
       vectors = [];
       scrubIndex = null;
       hideScrub(scrubRef.current);
-      if (next.length < 2) return;
+      if (next.length < 2) {
+        draw();
+        return;
+      }
 
       const { high: seriesHigh, low: seriesLow } = candleRange(next);
       const span = seriesHigh - seriesLow || 1;
@@ -218,13 +237,14 @@ export function Chart3D({ points }: Chart3DProps) {
           new THREE.MeshStandardMaterial({
             color,
             emissive: color,
-            emissiveIntensity: 0.38,
-            roughness: 0.28,
-            metalness: 0.18,
+            emissiveIntensity: 0.18,
+            roughness: 0.34,
+            metalness: 0.14,
           }),
         );
         body.position.set(x, (openY + closeY) / 2, 0);
-        body.scale.set(bodyWidth, reduceMotion ? bodyHeight : 0.01, depth);
+        body.rotation.y = CANDLE_YAW;
+        body.scale.set(bodyWidth, bodyHeight, depth);
         body.userData.bodyHeight = bodyHeight;
         body.userData.index = index;
         series.add(body);
@@ -235,13 +255,14 @@ export function Chart3D({ points }: Chart3DProps) {
           new THREE.MeshBasicMaterial({
             color,
             transparent: true,
-            opacity: 0.08,
+            opacity: 0.04,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           }),
         );
         halo.position.copy(body.position);
-        halo.scale.set(bodyWidth * 1.45, reduceMotion ? bodyHeight * 1.18 : 0.01, depth * 1.45);
+        halo.rotation.y = CANDLE_YAW;
+        halo.scale.set(bodyWidth * 1.28, bodyHeight * 1.08, depth * 1.28);
         halo.userData.bodyHeight = bodyHeight;
         series.add(halo);
         halos.push(halo);
@@ -252,13 +273,14 @@ export function Chart3D({ points }: Chart3DProps) {
           new THREE.MeshStandardMaterial({
             color,
             emissive: color,
-            emissiveIntensity: 0.32,
-            roughness: 0.34,
-            metalness: 0.1,
+            emissiveIntensity: 0.16,
+            roughness: 0.4,
+            metalness: 0.08,
           }),
         );
         wick.position.set(x, (highY + lowY) / 2, 0);
-        wick.scale.set(wickWidth, reduceMotion ? wickHeight : 0.01, wickWidth);
+        wick.rotation.y = CANDLE_YAW;
+        wick.scale.set(wickWidth, wickHeight, wickWidth);
         wick.userData.wickHeight = wickHeight;
         wick.userData.index = index;
         series.add(wick);
@@ -290,8 +312,7 @@ export function Chart3D({ points }: Chart3DProps) {
       );
       guide.visible = false;
       series.add(guide);
-
-      revealStarted = performance.now();
+      draw();
     };
 
     sceneRef.current = { applySeries };
@@ -304,11 +325,12 @@ export function Chart3D({ points }: Chart3DProps) {
       const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
       const halfW = halfH * camera.aspect;
       group.scale.setScalar(
-        THREE.MathUtils.clamp(Math.min((halfW * 0.92) / 3.55, (halfH * 0.86) / 1.9), 0.82, 1.55),
+        THREE.MathUtils.clamp(Math.min((halfW * 0.92) / 3.55, (halfH * 0.86) / 1.9), 0.42, 1.55),
       );
       renderer.setSize(widthPx, heightPx, false);
       composer.setSize(widthPx, heightPx);
       bloom.resolution.set(widthPx, heightPx);
+      draw();
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -340,6 +362,7 @@ export function Chart3D({ points }: Chart3DProps) {
       guide.visible = true;
       guide.position.x = vectors[best].x;
       placeScrub(scrubRef.current, vectors[best], group, projected, camera, host, candle);
+      draw();
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -359,47 +382,16 @@ export function Chart3D({ points }: Chart3DProps) {
       if (scrubMarker) scrubMarker.visible = false;
       if (guide) guide.visible = false;
       hideScrub(scrubRef.current);
+      draw();
     };
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointercancel", onPointerUp);
     renderer.domElement.addEventListener("pointerleave", onPointerLeave);
-
-    const render = (now: number) => {
-      frame = window.requestAnimationFrame(render);
-      const reveal = reduceMotion ? 1 : Math.min(1, (now - revealStarted) / REVEAL_MS);
-      const eased = 1 - (1 - reveal) ** 3;
-      bodies.forEach((body, index) => {
-        const appear = bodies.length > 1 ? index / (bodies.length - 1) : 1;
-        const shown = eased >= appear - 0.02;
-        const bodyHeight = Number(body.userData.bodyHeight ?? 0.028);
-        body.scale.y = shown ? bodyHeight : 0.01;
-        const halo = halos[index];
-        if (halo) halo.scale.y = shown ? bodyHeight * 1.18 : 0.01;
-        const wick = wicks[index];
-        if (wick) {
-          const wickHeight = Number(wick.userData.wickHeight ?? 0.02);
-          wick.scale.y = shown ? wickHeight : 0.01;
-        }
-      });
-      composer.render();
-      if (scrubIndex != null && vectors[scrubIndex] && candlesRef.current[scrubIndex]) {
-        placeScrub(
-          scrubRef.current,
-          vectors[scrubIndex],
-          group,
-          projected,
-          camera,
-          host,
-          candlesRef.current[scrubIndex],
-        );
-      }
-    };
-    frame = window.requestAnimationFrame(render);
+    draw();
 
     return () => {
-      window.cancelAnimationFrame(frame);
       observer.disconnect();
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
@@ -477,13 +469,13 @@ function addMoveGlows(
       new THREE.SpriteMaterial({
         map: texture,
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.14,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
     );
     sprite.position.set(x / count, y / count, -0.42);
-    const size = THREE.MathUtils.clamp(0.85 + count * 0.05, 0.95, 1.9);
+    const size = THREE.MathUtils.clamp(0.7 + count * 0.04, 0.8, 1.5);
     sprite.scale.set(size * 1.25, size * 0.82, 1);
     glows.add(sprite);
   };

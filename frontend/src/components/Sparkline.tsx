@@ -37,7 +37,7 @@ export function Sparkline({ values, positive, className }: SparklineProps) {
       viewBox={`0 0 ${width} ${height}`}
       className={className ?? "h-10 w-24"}
       aria-hidden="true"
-      style={{ filter: `drop-shadow(0 0 3.5px ${color})` }}
+      style={{ filter: `drop-shadow(0 0 1.4px ${color})` }}
     >
       <defs>
         <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">

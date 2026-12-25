@@ -69,7 +69,7 @@ export function CandlestickChart({ points }: { points: ChartPoint[] }) {
           <ChartGlows uid={uid} candles={candles} xFor={xFor} yFor={yFor} plotWidth={plotW} />
           <ChartFloor uid={uid} width={width} height={height} pad={pad} />
           <ChartPriceGuides high={high} span={span} yFor={yFor} pad={pad} width={width} />
-          <g filter={`url(#${uid}-candle-glow)`}>
+          <g>
             {candles.map((candle, index) => (
               <Candle3DMark
                 key={`${candle.time}-${index}`}
