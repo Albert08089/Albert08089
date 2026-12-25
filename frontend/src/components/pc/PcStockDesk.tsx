@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { PcChartPanel } from "@/components/pc/PcChartPanel";
 import { PcHeader } from "@/components/pc/PcHeader";
@@ -34,9 +35,9 @@ export function PcStockDesk({ symbol }: { symbol: string }) {
         <section className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_360px] gap-4">
           <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
             {page.loading ? (
-              <div className="h-28 animate-pulse rounded-2xl bg-white/5" />
+              <LoadPlaceholder className="h-28 rounded-2xl" />
             ) : page.stock ? (
-              <section className="shrink-0 rounded-2xl border border-white/10 bg-[#101624] p-5">
+              <section className="load-reveal shrink-0 rounded-2xl border border-white/10 bg-[#101624] p-5">
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <p className="text-sm text-slate-400">{page.stock.sector}</p>

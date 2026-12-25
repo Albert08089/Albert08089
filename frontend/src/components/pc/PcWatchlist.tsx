@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { Sparkline } from "@/components/Sparkline";
 import { changeTone, formatPercent, formatPrice, formatVolume } from "@/lib/format";
 import type { SortMode, StockQuote } from "@/lib/types";
@@ -66,13 +67,13 @@ export function PcWatchlist({
         {loading ? (
           <div className="space-y-2 p-3">
             {Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="h-12 animate-pulse rounded-xl bg-white/5" />
+              <LoadPlaceholder key={index} className="h-12 rounded-xl" />
             ))}
           </div>
         ) : stocks.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-400">No stocks match that filter.</p>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="load-reveal w-full text-left text-sm">
             <thead className="sticky top-0 bg-[#101624] text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-medium">Symbol</th>

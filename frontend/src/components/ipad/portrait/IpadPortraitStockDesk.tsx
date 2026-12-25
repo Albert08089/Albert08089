@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { StatusBanner } from "@/components/StatusBanner";
 
 import {
@@ -53,12 +54,12 @@ export function IpadPortraitStockDesk({
         {source ? <StatusBanner source={source} fallbackReason={fallbackReason} /> : null}
 
         {loading ? (
-          <div className="h-28 animate-pulse rounded-3xl bg-white/5" />
+          <LoadPlaceholder className="h-28 rounded-3xl" />
         ) : stock ? (
-          <>
+          <div className="load-reveal flex flex-col gap-4">
             <IpadDeskQuote stock={stock} />
             <IpadDeskStats stock={stock} columns={2} />
-          </>
+          </div>
         ) : null}
 
         <IpadChartPanel

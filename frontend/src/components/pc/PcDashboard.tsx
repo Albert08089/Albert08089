@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { LoadPlaceholder } from "@/components/LoadPlaceholder";
 import { NewsFeed } from "@/components/NewsFeed";
 import { PcChartPanel } from "@/components/pc/PcChartPanel";
 import { PcHeader } from "@/components/pc/PcHeader";
@@ -130,9 +131,9 @@ function LeaderCard({
     <div className="rounded-2xl border border-white/10 bg-[#101624] px-4 py-3">
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{title}</p>
       {loading ? (
-        <div className="mt-3 h-12 animate-pulse rounded-xl bg-white/5" />
+        <LoadPlaceholder className="mt-3 h-12 rounded-xl" />
       ) : stock ? (
-        <div className="mt-2 flex items-end justify-between gap-3">
+        <div className="load-reveal mt-2 flex items-end justify-between gap-3">
           <div>
             <div className="flex items-baseline gap-2">
               <h3 className="text-xl font-semibold">{stock.symbol}</h3>
