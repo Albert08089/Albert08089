@@ -42,9 +42,10 @@ export default async function RootLayout({
 }>) {
   const headerStore = await headers();
   const initialDevice = resolveDeviceClass({
-    override: headerStore.get("x-device-override"),
     userAgent: headerStore.get("user-agent"),
-    width: parsePositiveInt(headerStore.get("x-viewport-width")),
+    width: parsePositiveInt(
+      headerStore.get("sec-ch-viewport-width") || headerStore.get("viewport-width"),
+    ),
   });
 
   return (
