@@ -141,7 +141,7 @@ export function IPhoneCandlestickChart({ points }: { points: ChartPoint[] }) {
               x2={xFor(scrub)}
               y1={pad.top}
               y2={height - pad.bottom}
-              stroke="#67e8f9"
+              stroke="#14a3a1"
               strokeOpacity="0.7"
             />
           ) : null}

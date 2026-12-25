@@ -123,7 +123,7 @@ export function IPhoneSearch() {
           aria-autocomplete="list"
           aria-expanded={showPanel}
           aria-controls={`${listId}-results`}
-          className="h-11 w-full rounded-2xl border border-white/10 bg-black/35 px-4 text-base text-white outline-none ring-cyan-300/40 placeholder:text-slate-500 focus:ring"
+          className="h-11 w-full rounded-2xl border border-white/10 bg-black/35 px-4 text-base text-white outline-none ring-[#14a3a1]/45 placeholder:text-slate-500 focus:ring"
         />
         {query ? (
           <button
@@ -132,7 +132,7 @@ export function IPhoneSearch() {
               setQuery("");
               setOpen(false);
             }}
-            className="h-11 shrink-0 rounded-2xl px-3 text-sm text-cyan-200"
+            className="h-11 shrink-0 rounded-2xl px-3 text-sm text-[#7ad4d2]"
           >
             Cancel
           </button>
@@ -142,7 +142,7 @@ export function IPhoneSearch() {
         <div
           id={`${listId}-results`}
           role="listbox"
-          className="absolute inset-x-0 z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0b1220] shadow-2xl shadow-black/70"
+          className="absolute inset-x-0 z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-[#14a3a1]/25 bg-[#0b1220] shadow-2xl shadow-black/70"
         >
           {loading ? (
             <p className="px-4 py-4 text-sm text-slate-400">Searching…</p>
@@ -162,7 +162,7 @@ export function IPhoneSearch() {
                     aria-selected={index === activeIndex}
                     onClick={() => goTo(hit.symbol)}
                     className={`flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left ${
-                      index === activeIndex ? "bg-cyan-400/10" : ""
+                      index === activeIndex ? "bg-[#14a3a1]/10" : ""
                     }`}
                   >
                     <span>
