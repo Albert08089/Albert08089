@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CandleMeshes } from "@/components/CandleMeshes";
-import { ChartGlows, ChartStageDefs, useChartStageIds } from "@/components/ChartStage";
 import { toCandles } from "@/lib/candles";
 import { chart3dLayout } from "@/lib/chart3dLayout";
 import { CHART_DOWN, CHART_UP } from "@/lib/chartLook";
@@ -12,7 +11,6 @@ import type { ChartPoint } from "@/lib/types";
 
 export function Chart3D({ points }: { points: ChartPoint[] }) {
   const host = useRef<HTMLDivElement>(null);
-  const uid = useChartStageIds();
   const [failed, setFailed] = useState(false);
   const onError = useCallback(() => setFailed(true), []);
   const [index, setIndex] = useState<number | null>(null);
@@ -128,10 +126,8 @@ export function Chart3D({ points }: { points: ChartPoint[] }) {
       >
         {width > 0 && height > 0 && (
           <>
-            <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
-              <ChartStageDefs uid={uid} />
-              <ChartGlows uid={uid} candles={candles} xFor={xFor} yFor={yFor} plotWidth={plotWidth} />
-              <g stroke="#7accea" strokeOpacity="0.13">
+            <svg className="absolute inset-0 h-full w-full" aria-hidden="true" shapeRendering="geometricPrecision">
+              <g stroke="#8fd4ee" strokeOpacity="0.2" strokeWidth="1" vectorEffect="non-scaling-stroke">
                 {[0, 0.15, 0.36, 0.64, 1].map((t) => (
                   <line
                     key={t}
@@ -159,7 +155,9 @@ export function Chart3D({ points }: { points: ChartPoint[] }) {
                     y1={top}
                     y2={bottom}
                     stroke="#92c3da"
-                    strokeOpacity="0.09"
+                    strokeOpacity="0.14"
+                    strokeWidth="1"
+                    vectorEffect="non-scaling-stroke"
                   />
                   <text
                     x={xFor(i)}
@@ -191,7 +189,9 @@ export function Chart3D({ points }: { points: ChartPoint[] }) {
                         y1={yFor(price)}
                         y2={yFor(price)}
                         stroke="#92c3da"
-                        strokeOpacity="0.16"
+                        strokeOpacity="0.22"
+                        strokeWidth="1"
+                        vectorEffect="non-scaling-stroke"
                       />
                       <text
                         x={width - 9}
@@ -211,8 +211,10 @@ export function Chart3D({ points }: { points: ChartPoint[] }) {
                 y1={priceY}
                 y2={priceY}
                 stroke={accent}
-                strokeOpacity="0.56"
-                strokeDasharray="4 4"
+                strokeOpacity="0.72"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
               />
             </svg>
             <CandleMeshes
