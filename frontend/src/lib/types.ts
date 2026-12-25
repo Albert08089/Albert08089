@@ -80,5 +80,20 @@ export type StatusResponse = {
   fallbackReason: string | null;
 };
 
+export type SearchHit = {
+  symbol: string;
+  name: string;
+  exchange: string | null;
+  sector: string | null;
+  quoteType: string | null;
+};
+
+export type SearchResponse = {
+  source: string;
+  query: string;
+  fallbackReason: string | null;
+  results: SearchHit[];
+};
+
 export type ChartRange = "1d" | "5d" | "1mo" | "3mo" | "1y";
 export type SortMode = "movers" | "gainers" | "losers" | "active" | "name";

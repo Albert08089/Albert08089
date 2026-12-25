@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Brand } from "@/components/Brand";
 import { NewsFeed } from "@/components/NewsFeed";
+import { StockSearch } from "@/components/StockSearch";
 import { Sparkline } from "@/components/Sparkline";
 import { StatusBanner } from "@/components/StatusBanner";
 import { StockChart } from "@/components/StockChart";
@@ -155,9 +156,12 @@ export function Dashboard() {
             <Brand href="/" />
             <h1 className="sr-only">modern trades market desk</h1>
           </div>
-          <p className="max-w-md text-sm text-slate-400">
-            Top AI and tech names of the session, with price charts and headlines.
-          </p>
+          <div className="flex w-full max-w-xl flex-col gap-2 sm:w-[28rem]">
+            <StockSearch />
+            <p className="hidden text-sm text-slate-400 sm:block">
+              Top AI and tech names of the session, with price charts and headlines.
+            </p>
+          </div>
         </div>
         {stocks?.stocks.length ? <TickerTape stocks={stocks.stocks} /> : null}
       </header>

@@ -2,6 +2,7 @@ import type {
   ChartRange,
   ChartResponse,
   NewsResponse,
+  SearchResponse,
   StatusResponse,
   StockQuote,
   StocksResponse,
@@ -53,6 +54,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function fetchStocks() {
   return request<StocksResponse>("/api/stocks");
+}
+
+export function searchStocks(query: string) {
+  return request<SearchResponse>(`/api/search?q=${encodeURIComponent(query)}`);
 }
 
 export function fetchStock(symbol: string) {
